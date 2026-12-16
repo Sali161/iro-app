@@ -1,4 +1,1 @@
-node_modules
-dist
-.env
-.env.local
+node_modules\ndist\n.env\n.env.local\n
