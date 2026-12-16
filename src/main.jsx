@@ -97,6 +97,10 @@ function App() {
   const [interiorName,setInteriorName] = React.useState('Living room study');
   const [interiorStyle,setInteriorStyle] = React.useState('Balanced');
   const [inspirationTitle,setInspirationTitle] = React.useState('A study in color');
+  const [identifyImage,setIdentifyImage] = React.useState('');
+  const [identifyColors,setIdentifyColors] = React.useState([]);
+  const [pickedColor,setPickedColor] = React.useState('#A94F3C');
+  const [identifyFileName,setIdentifyFileName] = React.useState('');
   const [savedCreations,setSavedCreations] = React.useState(() => {
     try { return JSON.parse(localStorage.getItem('iro-creations') || '[]'); } catch { return []; }
   });
@@ -134,6 +138,50 @@ function App() {
     const next=[item,...savedCreations];
     setSavedCreations(next);
     localStorage.setItem('iro-creations',JSON.stringify(next));
+  }
+  function handleIdentifyFile(event) {
+    const file=event.target.files?.[0];
+    if (!file) return;
+    if (identifyImage) URL.revokeObjectURL(identifyImage);
+    const url=URL.createObjectURL(file);
+    setIdentifyImage(url);
+    setIdentifyFileName(file.name);
+    setIdentifyColors([]);
+    setPickedColor('#A94F3C');
+  }
+  function analyzeImage(event) {
+    const img=event.currentTarget;
+    const canvas=document.createElement('canvas');
+    const ctx=canvas.getContext('2d',{willReadFrequently:true});
+    const scale=Math.min(1,240/Math.max(img.naturalWidth,img.naturalHeight));
+    canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
+    canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+    ctx.drawImage(img,0,0,canvas.width,canvas.height);
+    const pixels=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+    const buckets=new Map();
+    for(let i=0;i<pixels.length;i+=16){
+      if(pixels[i+3]<180) continue;
+      const r=Math.round(pixels[i]/32)*32, g=Math.round(pixels[i+1]/32)*32, b=Math.round(pixels[i+2]/32)*32;
+      const key=[Math.min(255,r),Math.min(255,g),Math.min(255,b)].map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase();
+      buckets.set(key,(buckets.get(key)||0)+1);
+    }
+    const colors=[...buckets.entries()].sort((a,b)=>b[1]-a[1]).slice(0,5).map(([hex])=>'#'+hex);
+    setIdentifyColors(colors);
+    if(colors[0]) setPickedColor(colors[0]);
+  }
+  function pickImageColor(event) {
+    const img=event.currentTarget;
+    const rect=img.getBoundingClientRect();
+    const x=Math.max(0,Math.min(img.naturalWidth-1,Math.floor((event.clientX-rect.left)/rect.width*img.naturalWidth)));
+    const y=Math.max(0,Math.min(img.naturalHeight-1,Math.floor((event.clientY-rect.top)/rect.height*img.naturalHeight)));
+    const canvas=document.createElement('canvas'); canvas.width=img.naturalWidth; canvas.height=img.naturalHeight;
+    const ctx=canvas.getContext('2d',{willReadFrequently:true}); ctx.drawImage(img,0,0);
+    const px=ctx.getImageData(x,y,1,1).data;
+    const hex='#'+[px[0],px[1],px[2]].map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase();
+    setPickedColor(hex);
+  }
+  function useIdentifiedPalette() {
+    if(identifyColors.length){setDraftColors(identifyColors.slice(0,5));setDraftName(identifyFileName.replace(/\\.[^.]+$/,'')||'Photo palette');setActive('create');}
   }
   function saveWardrobe() {
     const item={id:Date.now(),name:garmentName.trim()||'Untitled look',type:garmentType,colors:applyPalette,createdAt:new Date().toISOString()};
@@ -193,6 +241,25 @@ function App() {
           </section>
         </>}
       </>}
+      {active === 'identify' && <section className="identify-view">
+        <div className="identify-intro"><p className="eyebrow">IDENTIFY · COLOR SCANNER</p><h1>Find the<br/><i>exact color.</i></h1><p className="hero-copy">Bring a photograph into IRO. Discover its palette and inspect any point in the image.</p></div>
+        <div className="identify-upload">
+          <label className="upload-button"><span>＋</span> Choose a photograph<input type="file" accept="image/*" onChange={handleIdentifyFile}/></label>
+          <p className="helper-copy">Use a JPG, PNG or photograph from your device. Your image is processed in this browser.</p>
+        </div>
+        {identifyImage ? <>
+          <div className="identify-photo-wrap">
+            <img className="identify-photo" src={identifyImage} alt="Uploaded photograph for color identification" onLoad={analyzeImage} onClick={pickImageColor}/>
+            <p className="photo-hint">Tap or click anywhere on the photograph to identify that color.</p>
+          </div>
+          <div className="picked-color-panel"><div className="picked-preview" style={{background:pickedColor}}/><div className="picked-meta"><span className="eyebrow">SELECTED COLOR</span><strong>{pickedColor}</strong><small>HEX · RGB {pickedColor.match(/[A-Fa-f0-9]{2}/g)?.map(v=>parseInt(v,16)).join(', ')}</small></div><button onClick={()=>{navigator.clipboard?.writeText(pickedColor)}}>Copy HEX</button></div>
+          <div className="identified-palette"><div className="section-heading"><div><p className="eyebrow">IMAGE ANALYSIS</p><h2>Dominant colors</h2></div><span className="result-count">{identifyColors.length} COLORS</span></div>
+            <div className="identified-swatches">{identifyColors.map((hex,i)=><button key={hex} onClick={()=>setPickedColor(hex)} title={`Select ${hex}`} style={{background:hex}}><span>{hex}</span></button>)}</div>
+            <button className="save-palette" onClick={useIdentifiedPalette} disabled={!identifyColors.length}>Use palette in CREATE <span>↗</span></button>
+          </div>
+          <button className="text-action" onClick={()=>{URL.revokeObjectURL(identifyImage);setIdentifyImage('');setIdentifyColors([]);setIdentifyFileName('')}}>Remove photograph</button>
+        </> : <div className="identify-empty"><div className="scan-frame"><span/><i/><b/><em/></div><p>Your image will become a color map.</p></div>}
+      </section>}
       {active === 'apply' && <section className="apply-view">
         <div className="apply-intro"><p className="eyebrow">APPLY · COLOR IN REAL LIFE</p><h1>Color,<br/><i>lived in.</i></h1><p className="hero-copy">Take a palette beyond the screen. Dress, shape a room or create a visual direction.</p></div>
         <div className="apply-tabs">
