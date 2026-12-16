@@ -36,6 +36,23 @@ function Mark({type}) {
   </svg>;
 }
 
+
+const I18N = {
+  'Archive':'Archivo','Volver al archivo':'Volver al archivo','Back to Discover':'Volver a Discover','THE COLOR ARCHIVE':'EL ARCHIVO DEL COLOR','Saved to MY IRO':'Guardado en MY IRO','Save to MY IRO':'Guardar en MY IRO','View source ↗':'Ver fuente ↗','A world':'Un mundo','of color.':'de color.','An atlas of color relationships, moods and possibilities.':'Un atlas de relaciones cromáticas, sensaciones y posibilidades.','THE ARCHIVE':'EL ARCHIVO','Color combinations':'Combinaciones de color','palettes':'paletas','Search colors, names or moods…':'Buscar colores, nombres o sensaciones…','Clear search':'Borrar búsqueda','All':'Todos','Two colors':'Dos colores','Three colors':'Tres colores','Four colors':'Cuatro colores','Loading the color archive…':'Cargando el archivo de color…','No combinations found. Try another search.':'No se han encontrado combinaciones. Prueba otra búsqueda.','Find the':'Encuentra el','exact color.':'color exacto.','Bring a photograph into IRO. Discover its palette and inspect any point in the image.':'Añade una fotografía a IRO. Descubre su paleta e identifica cualquier punto de la imagen.','Choose a photograph':'Elegir una fotografía','Use a JPG, PNG or photograph from your device. Your image is processed in this browser.':'Utiliza una imagen JPG, PNG o una fotografía de tu dispositivo. La imagen se procesa en este navegador.','Uploaded photograph for color identification':'Fotografía cargada para identificar colores','Tap or click anywhere on the photograph to identify that color.':'Pulsa o haz clic en cualquier punto de la fotografía para identificar ese color.','SELECTED COLOR':'COLOR SELECCIONADO','Copy HEX':'Copiar HEX','IMAGE ANALYSIS':'ANÁLISIS DE IMAGEN','Dominant colors':'Colores dominantes','Use palette in CREATE':'Usar paleta en CREATE','Remove photograph':'Eliminar fotografía','Your image will become a color map.':'Tu imagen se convertirá en un mapa de color.','Color,':'El color,','lived in.':'hecho vida.','Take a palette beyond the screen. Dress, shape a room or create a visual direction.':'Lleva una paleta más allá de la pantalla. Viste, diseña un espacio o crea una dirección visual.','Compose a look':'Crea un conjunto','A color study for an everyday outfit':'Un estudio de color para un conjunto diario','LOOK NAME':'NOMBRE DEL CONJUNTO','TYPE':'TIPO','Outfit':'Conjunto','Work':'Trabajo','Weekend':'Fin de semana','Occasion':'Ocasión','Save look to MY IRO':'Guardar conjunto en MY IRO','YOUR WARDROBE':'TU ARMARIO','Saved looks':'Conjuntos guardados','Your saved looks will appear here.':'Tus conjuntos guardados aparecerán aquí.','Shape a room':'Diseña un espacio','A simple color composition for a room. Adjust each surface below.':'Una composición de color para una estancia. Ajusta cada superficie a continuación.','PROJECT NAME':'NOMBRE DEL PROYECTO','ATMOSPHERE':'AMBIENTE','Calm':'Sereno','Balanced':'Equilibrado','Expressive':'Expresivo','Use the three colors as a starting point: dominant surface, main furniture and small accents.':'Utiliza los tres colores como punto de partida: superficie dominante, mobiliario principal y pequeños acentos.','Frame an idea':'Da forma a una idea','TITLE':'TÍTULO','COLOR AS A LANGUAGE':'EL COLOR COMO LENGUAJE','A simple art direction board for photography, graphic design or a personal project.':'Un panel de dirección artística para fotografía, diseño gráfico o un proyecto personal.','Make':'Crea','your color.':'tu color.','A space to compose, adjust and keep color relationships that feel like yours.':'Un espacio para componer, ajustar y conservar relaciones cromáticas que sientas propias.','YOUR CANVAS':'TU LIENZO','Build a palette':'Crea una paleta','PALETTE NAME':'NOMBRE DE LA PALETA','Name your palette':'Pon nombre a tu paleta','Remove color':'Eliminar color','+ Add a color':'＋ Añadir un color','FIND A HARMONY':'ENCUENTRA UNA ARMONÍA','Analogous':'Análoga','Complementary':'Complementaria','Triadic':'Triádica','Harmonies are generated from your first color. You can edit every tone afterwards.':'Las armonías se generan a partir del primer color. Después puedes editar cada tono.','Save to MY IRO':'Guardar en MY IRO','YOUR COLLECTION':'TU COLECCIÓN','Saved creations':'Creaciones guardadas','Your color studies will appear here when you save them.':'Tus estudios de color aparecerán aquí cuando los guardes.','Delete saved palette':'Eliminar paleta guardada','Your own':'Tu propia','color story.':'historia del color.','A personal archive of palettes, ideas and combinations worth keeping.':'Un archivo personal de paletas, ideas y combinaciones que merece la pena conservar.','FAVORITES':'FAVORITOS','CREATIONS':'CREACIONES','LOOKS':'CONJUNTOS','MY PALETTES':'MIS PALETAS','A PLACE TO KEEP WHAT YOU LOVE':'UN LUGAR PARA GUARDAR LO QUE TE GUSTA','Start collecting.':'Empieza a coleccionar.','Open any combination in DISCOVER and save it here with the heart.':'Abre cualquier combinación en DISCOVER y guárdala aquí con el corazón.','Explore the archive':'Explorar el archivo','YOUR PERSONAL COLOR LAB':'TU LABORATORIO DE COLOR','Nothing saved yet.':'Todavía no hay nada guardado.','Create a palette in CREATE and save it to build your collection.':'Crea una paleta en CREATE y guárdala para construir tu colección.','Open CREATE':'Abrir CREATE','YOUR DIGITAL CLOSET':'TU ARMARIO DIGITAL','Your looks live here.':'Tus conjuntos están aquí.','Save an outfit in APPLY · WARDROBE to see it in this collection.':'Guarda un conjunto en APPLY · WARDROBE para verlo en esta colección.','Open WARDROBE':'Abrir WARDROBE','Remove favorite':'Eliminar de favoritos','COLOR SCANNER':'ESCÁNER DE COLOR','COLOR IN REAL LIFE':'EL COLOR EN LA VIDA REAL','YOUR DIGITAL CLOSET':'TU ARMARIO DIGITAL','SPACES IN COLOR':'ESPACIOS EN COLOR','VISUAL DIRECTION':'DIRECCIÓN VISUAL','COLOR LABORATORY':'LABORATORIO DE COLOR','YOUR COLOR COLLECTION':'TU COLECCIÓN DE COLOR','THE ART OF COLOR':'EL ARTE DEL COLOR','Connection:':'Conexión:','No se han configurado las variables de conexión.':'No se han configurado las variables de conexión.','Two colors':'Dos colores','Three colors':'Tres colores','Four colors':'Cuatro colores','COLOR SCANNER':'ESCÁNER DE COLOR','Find the':'Encuentra el','exact color.':'color exacto.','Take a palette beyond the screen. Dress, shape a room or create a visual direction.':'Lleva una paleta más allá de la pantalla. Viste, diseña un espacio o crea una dirección visual.','Compose a look':'Crea un conjunto','Shape a room':'Diseña un espacio','Frame an idea':'Da forma a una idea','A study in color':'Un estudio de color','VOL. 01':'VOL. 01','IRO / COLOR STUDY':'IRO / ESTUDIO DE COLOR','COLOR 01':'COLOR 01','COLOR 02':'COLOR 02','COLOR 03':'COLOR 03','SHOES':'ZAPATOS','TROUSERS':'PANTALONES','TOP':'PARTE SUPERIOR','WALL':'PARED','SOFA / LARGE PIECE':'SOFÁ / PIEZA PRINCIPAL','ACCENTS':'ACENTOS','Archive':'Archivo','Color':'Color','Connection:':'Conexión:','Everyday look':'Conjunto diario','Living room study':'Estudio de salón','A study in color':'Un estudio de color'
+};
+const ENGLISH = Object.fromEntries(Object.entries(I18N).map(([en,es])=>[es,en]));
+function translatePage(root, language) {
+  const dict = language === 'es' ? I18N : ENGLISH;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const nodes=[]; while(walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach(node=>{ const raw=node.nodeValue; const trimmed=raw.trim(); if(!trimmed) return; let next=dict[trimmed];
+    if(!next && language==='es') { const m=trimmed.match(/^(\d+) palettes$/); if(m) next=`${m[1]} paletas`; const c=trimmed.match(/^(\d+) colors$/); if(c) next=`${c[1]} colores`; const c2=trimmed.match(/^(\d+) SAVED$/); if(c2) next=`${c2[1]} GUARDADOS`; }
+    if(!next && language==='en') { const m=trimmed.match(/^(\d+) paletas$/); if(m) next=`${m[1]} palettes`; const c=trimmed.match(/^(\d+) colores$/); if(c) next=`${c[1]} colors`; const c2=trimmed.match(/^(\d+) GUARDADOS$/); if(c2) next=`${c2[1]} SAVED`; }
+    if(next) node.nodeValue=raw.replace(trimmed,next);
+  });
+  root.querySelectorAll('[placeholder],[aria-label],[title]').forEach(el=>['placeholder','aria-label','title'].forEach(attr=>{const v=el.getAttribute(attr); if(v && dict[v]) el.setAttribute(attr,dict[v]);}));
+}
+
 const tabs = [
   ['discover','DISCOVER','Descubrir'],
   ['create','CREATE','Crear'],
@@ -79,6 +96,10 @@ function createHarmony(hex, kind) {
 
 function App() {
   const [active,setActive] = React.useState('discover');
+  const [language,setLanguage] = React.useState(() => localStorage.getItem('iro-language') || 'es');
+  const appRef = React.useRef(null);
+  React.useEffect(() => { localStorage.setItem('iro-language', language); document.documentElement.lang = language; if(appRef.current) translatePage(appRef.current, language); }, [language, active, selected, loading, error, count, search, identifyImage, identifyColors, applyMode, mySection, favorites.length, savedCreations.length, wardrobe.length]);
+  React.useEffect(() => { if(!appRef.current) return; const observer = new MutationObserver(() => translatePage(appRef.current, language)); observer.observe(appRef.current,{subtree:true,childList:true,characterData:true}); return () => observer.disconnect(); }, [language]);
   const [palettes,setPalettes] = React.useState([]);
   const [loading,setLoading] = React.useState(true);
   const [error,setError] = React.useState('');
@@ -88,17 +109,17 @@ function App() {
   const [mySection,setMySection] = React.useState('favorites');
   const [favorites,setFavorites] = React.useState(() => { try { return JSON.parse(localStorage.getItem('iro-favorites') || '[]'); } catch { return []; } });
   const [total,setTotal] = React.useState(0);
-  const [draftName,setDraftName] = React.useState('My color study');
+  const [draftName,setDraftName] = React.useState('Mi estudio de color');
   const [draftColors,setDraftColors] = React.useState(['#A94F3C','#D8C6A7','#78805B']);
   const [harmony,setHarmony] = React.useState('custom');
   const [applyMode,setApplyMode] = React.useState('wardrobe');
   const [applyPalette,setApplyPalette] = React.useState(['#A94F3C','#D8C6A7','#78805B']);
   const [wardrobe,setWardrobe] = React.useState(() => { try { return JSON.parse(localStorage.getItem('iro-wardrobe') || '[]'); } catch { return []; } });
-  const [garmentName,setGarmentName] = React.useState('Everyday look');
+  const [garmentName,setGarmentName] = React.useState('Conjunto diario');
   const [garmentType,setGarmentType] = React.useState('Outfit');
-  const [interiorName,setInteriorName] = React.useState('Living room study');
+  const [interiorName,setInteriorName] = React.useState('Estudio de salón');
   const [interiorStyle,setInteriorStyle] = React.useState('Balanced');
-  const [inspirationTitle,setInspirationTitle] = React.useState('A study in color');
+  const [inspirationTitle,setInspirationTitle] = React.useState('Un estudio de color');
   const [identifyImage,setIdentifyImage] = React.useState('');
   const [identifyColors,setIdentifyColors] = React.useState([]);
   const [pickedColor,setPickedColor] = React.useState('#A94F3C');
@@ -209,7 +230,7 @@ function App() {
     setActive('discover');
   }
 
-  return <div className="app-shell">
+  return <div className="app-shell" ref={appRef}>
     <header className="topbar">
       <button className="brand-lockup" onClick={()=>{setActive('discover');setSelected(null)}} aria-label="IRO — The Art of Color, inicio">
         <span className="brand-type">IRO<span className="brand-kanji">色</span></span>
@@ -219,7 +240,7 @@ function App() {
         </svg>
         <span className="brand-descriptor">THE ART OF COLOR</span>
       </button>
-      <button className="top-action" aria-label="Volver al archivo" onClick={()=>{setActive('discover');setSelected(null)}}>Archive</button>
+      <div className="top-tools"><div className="language-switch" aria-label="Language"><button className={language==='es'?'chosen':''} aria-pressed={language==='es'} onClick={()=>setLanguage('es')}>ES</button><span>/</span><button className={language==='en'?'chosen':''} aria-pressed={language==='en'} onClick={()=>setLanguage('en')}>EN</button></div><button className="top-action" aria-label="Volver al archivo" onClick={()=>{setActive('discover');setSelected(null)}}>Archive</button></div>
     </header>
 
     <main className="main-content">
