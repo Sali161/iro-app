@@ -85,6 +85,8 @@ function App() {
   const [count,setCount] = React.useState('all');
   const [search,setSearch] = React.useState('');
   const [selected,setSelected] = React.useState(null);
+  const [mySection,setMySection] = React.useState('favorites');
+  const [favorites,setFavorites] = React.useState(() => { try { return JSON.parse(localStorage.getItem('iro-favorites') || '[]'); } catch { return []; } });
   const [total,setTotal] = React.useState(0);
   const [draftName,setDraftName] = React.useState('My color study');
   const [draftColors,setDraftColors] = React.useState(['#A94F3C','#D8C6A7','#78805B']);
@@ -196,6 +198,17 @@ function App() {
     localStorage.setItem('iro-creations',JSON.stringify(next));
   }
 
+  function toggleFavorite(palette) {
+    const exists=favorites.some(item=>item.slug===palette.slug);
+    const next=exists?favorites.filter(item=>item.slug!==palette.slug):[palette,...favorites];
+    setFavorites(next);
+    localStorage.setItem('iro-favorites',JSON.stringify(next));
+  }
+  function openPalette(palette) {
+    setSelected(palette);
+    setActive('discover');
+  }
+
   return <div className="app-shell">
     <header className="topbar">
       <button className="brand-lockup" onClick={()=>{setActive('discover');setSelected(null)}} aria-label="IRO — The Art of Color, inicio">
@@ -216,6 +229,10 @@ function App() {
           <p className="eyebrow">THE COLOR ARCHIVE · {selected.color_count} COLORS</p>
           <h1 className="detail-title">{selected.title}</h1>
           {selected.title_ja && <p className="japanese">{selected.title_ja}</p>}
+          <button className={`favorite-toggle ${favorites.some(item=>item.slug===selected.slug)?'is-saved':''}`} onClick={()=>toggleFavorite(selected)}>
+            <span>{favorites.some(item=>item.slug===selected.slug)?'♥':'♡'}</span>
+            {favorites.some(item=>item.slug===selected.slug)?'Saved to MY IRO':'Save to MY IRO'}
+          </button>
           <div className="detail-swatches">{swatches(selected).map((hex,i)=><div key={i} style={{background:hex}}><span>{hex}</span></div>)}</div>
           <p className="detail-summary">{selected.summary}</p>
           <div className="detail-meta"><span>ERA</span><strong>{selected.era || '—'}</strong><span>MOOD</span><strong>{(selected.moods || '—').replaceAll('|',' · ')}</strong><span>HUE</span><strong>{selected.dominant_hue || '—'}</strong></div>
@@ -343,7 +360,35 @@ function App() {
           <div className="saved-list">{savedCreations.map(item=><article className="saved-card" key={item.id}><div className="saved-strip">{item.colors.map((hex,i)=><span key={i} style={{background:hex}}/>)}</div><div className="saved-info"><strong>{item.name}</strong><small>{item.colors.length} colors · {new Date(item.createdAt).toLocaleDateString()}</small></div><button onClick={()=>deleteCreation(item.id)} aria-label="Delete saved palette">×</button></article>)}</div>}
         </div>
       </section>}
-      {active !== 'discover' && active !== 'create' && <section className="coming-soon"><p className="eyebrow">{currentTab?.[1]}</p><Mark type={active}/><h1>{currentTab?.[2]}</h1><p>Esta sección formará parte de tu espacio de color. Estamos construyendo IRO paso a paso.</p><button onClick={()=>setActive('discover')}>Volver a Discover</button></section>}
+      {active === 'myiro' && <section className="myiro-view">
+        <div className="myiro-intro"><p className="eyebrow">MY IRO · YOUR COLOR COLLECTION</p><h1>Your own<br/><i>color story.</i></h1><p className="hero-copy">A personal archive of palettes, ideas and combinations worth keeping.</p></div>
+        <div className="myiro-summary">
+          <div><strong>{favorites.length}</strong><span>FAVORITES</span></div>
+          <div><strong>{savedCreations.length}</strong><span>CREATIONS</span></div>
+          <div><strong>{wardrobe.length}</strong><span>LOOKS</span></div>
+        </div>
+        <div className="myiro-tabs">
+          <button className={mySection==='favorites'?'selected':''} onClick={()=>setMySection('favorites')}>FAVORITES <span>{favorites.length}</span></button>
+          <button className={mySection==='creations'?'selected':''} onClick={()=>setMySection('creations')}>MY PALETTES <span>{savedCreations.length}</span></button>
+          <button className={mySection==='looks'?'selected':''} onClick={()=>setMySection('looks')}>WARDROBE <span>{wardrobe.length}</span></button>
+        </div>
+        {mySection==='favorites' && <div className="myiro-content">
+          {favorites.length===0 ? <div className="myiro-empty"><p className="eyebrow">A PLACE TO KEEP WHAT YOU LOVE</p><h2>Start collecting.</h2><p>Open any combination in DISCOVER and save it here with the heart.</p><button className="save-palette" onClick={()=>setActive('discover')}>Explore the archive <span>↗</span></button></div> :
+          <div className="myiro-palette-list">{favorites.map(p=><article className="myiro-palette" key={p.slug}>
+            <button className="myiro-palette-open" onClick={()=>openPalette(p)}><div className="myiro-palette-strip">{swatches(p).map((hex,i)=><span key={i} style={{background:hex}}/>)}</div><div><strong>{p.title || p.slug}</strong><small>{p.color_count} colors · {(p.era||'IRO ARCHIVE').toUpperCase()}</small></div></button>
+            <button className="myiro-remove" onClick={()=>toggleFavorite(p)} aria-label="Remove favorite">×</button>
+          </article>)}</div>}
+        </div>}
+        {mySection==='creations' && <div className="myiro-content">
+          {savedCreations.length===0 ? <div className="myiro-empty"><p className="eyebrow">YOUR PERSONAL COLOR LAB</p><h2>Nothing saved yet.</h2><p>Create a palette in CREATE and save it to build your collection.</p><button className="save-palette" onClick={()=>setActive('create')}>Open CREATE <span>↗</span></button></div> :
+          <div className="myiro-palette-list">{savedCreations.map(item=><article className="myiro-palette" key={item.id}><div className="myiro-palette-strip">{item.colors.map((hex,i)=><span key={i} style={{background:hex}}/>)}</div><div className="myiro-palette-label"><strong>{item.name}</strong><small>{item.colors.length} colors · MY CREATION</small></div></article>)}</div>}
+        </div>}
+        {mySection==='looks' && <div className="myiro-content">
+          {wardrobe.length===0 ? <div className="myiro-empty"><p className="eyebrow">YOUR DIGITAL CLOSET</p><h2>Your looks live here.</h2><p>Save an outfit in APPLY · WARDROBE to see it in this collection.</p><button className="save-palette" onClick={()=>{setActive('apply');setApplyMode('wardrobe')}}>Open WARDROBE <span>↗</span></button></div> :
+          <div className="myiro-palette-list">{wardrobe.map(item=><article className="myiro-palette" key={item.id}><div className="myiro-palette-strip">{item.colors.map((hex,i)=><span key={i} style={{background:hex}}/>)}</div><div className="myiro-palette-label"><strong>{item.name}</strong><small>{item.type} · {item.colors.length} colors</small></div></article>)}</div>}
+        </div>}
+      </section>}
+      {active !== 'discover' && active !== 'create' && active !== 'myiro' && <section className="coming-soon"><p className="eyebrow">{currentTab?.[1]}</p><Mark type={active}/><h1>{currentTab?.[2]}</h1><p>Esta sección formará parte de tu espacio de color. Estamos construyendo IRO paso a paso.</p><button onClick={()=>setActive('discover')}>Volver a Discover</button></section>}
     </main>
 
     <nav className="bottom-nav" aria-label="Navegación principal">
