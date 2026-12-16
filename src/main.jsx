@@ -204,9 +204,9 @@ function App() {
           {applyMode==='wardrobe' && <>
             <p className="eyebrow">WARDROBE · YOUR DIGITAL CLOSET</p><h2>Compose a look</h2>
             <div className="wardrobe-figure">
-              <div className="wardrobe-shoes" style={{background:applyPalette[0]}}/>
-              <div className="wardrobe-trousers" style={{background:applyPalette[1]}}/>
               <div className="wardrobe-top" style={{background:applyPalette[2]}}/>
+              <div className="wardrobe-trousers" style={{background:applyPalette[1]}}/>
+              <div className="wardrobe-shoes" style={{background:applyPalette[0]}}/>
             </div>
             <p className="wardrobe-caption">A color study for an everyday outfit</p>
             <div className="apply-color-controls">{applyPalette.map((hex,i)=><label key={i}><span>{['SHOES','TROUSERS','TOP'][i]}</span><input type="color" value={hex} onChange={e=>setApplyPalette(c=>c.map((v,j)=>j===i?e.target.value.toUpperCase():v))}/><code>{hex}</code></label>)}</div>
