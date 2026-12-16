@@ -89,6 +89,14 @@ function App() {
   const [draftName,setDraftName] = React.useState('My color study');
   const [draftColors,setDraftColors] = React.useState(['#A94F3C','#D8C6A7','#78805B']);
   const [harmony,setHarmony] = React.useState('custom');
+  const [applyMode,setApplyMode] = React.useState('wardrobe');
+  const [applyPalette,setApplyPalette] = React.useState(['#A94F3C','#D8C6A7','#78805B']);
+  const [wardrobe,setWardrobe] = React.useState(() => { try { return JSON.parse(localStorage.getItem('iro-wardrobe') || '[]'); } catch { return []; } });
+  const [garmentName,setGarmentName] = React.useState('Everyday look');
+  const [garmentType,setGarmentType] = React.useState('Outfit');
+  const [interiorName,setInteriorName] = React.useState('Living room study');
+  const [interiorStyle,setInteriorStyle] = React.useState('Balanced');
+  const [inspirationTitle,setInspirationTitle] = React.useState('A study in color');
   const [savedCreations,setSavedCreations] = React.useState(() => {
     try { return JSON.parse(localStorage.getItem('iro-creations') || '[]'); } catch { return []; }
   });
@@ -126,6 +134,13 @@ function App() {
     const next=[item,...savedCreations];
     setSavedCreations(next);
     localStorage.setItem('iro-creations',JSON.stringify(next));
+  }
+  function saveWardrobe() {
+    const item={id:Date.now(),name:garmentName.trim()||'Untitled look',type:garmentType,colors:applyPalette,createdAt:new Date().toISOString()};
+    const next=[item,...wardrobe]; setWardrobe(next); localStorage.setItem('iro-wardrobe',JSON.stringify(next));
+  }
+  function deleteWardrobe(id) {
+    const next=wardrobe.filter(item=>item.id!==id); setWardrobe(next); localStorage.setItem('iro-wardrobe',JSON.stringify(next));
   }
   function deleteCreation(id) {
     const next=savedCreations.filter(item=>item.id!==id);
@@ -178,6 +193,56 @@ function App() {
           </section>
         </>}
       </>}
+      {active === 'apply' && <section className="apply-view">
+        <div className="apply-intro"><p className="eyebrow">APPLY · COLOR IN REAL LIFE</p><h1>Color,<br/><i>lived in.</i></h1><p className="hero-copy">Take a palette beyond the screen. Dress, shape a room or create a visual direction.</p></div>
+        <div className="apply-tabs">
+          <button className={applyMode==='wardrobe'?'selected':''} onClick={()=>setApplyMode('wardrobe')}><span>01</span> WARDROBE</button>
+          <button className={applyMode==='interiors'?'selected':''} onClick={()=>setApplyMode('interiors')}><span>02</span> INTERIORS</button>
+          <button className={applyMode==='inspiration'?'selected':''} onClick={()=>setApplyMode('inspiration')}><span>03</span> INSPIRATION</button>
+        </div>
+        <div className="apply-workspace">
+          {applyMode==='wardrobe' && <>
+            <p className="eyebrow">WARDROBE · YOUR DIGITAL CLOSET</p><h2>Compose a look</h2>
+            <div className="wardrobe-figure">
+              <div className="wardrobe-shoes" style={{background:applyPalette[0]}}/>
+              <div className="wardrobe-trousers" style={{background:applyPalette[1]}}/>
+              <div className="wardrobe-top" style={{background:applyPalette[2]}}/>
+            </div>
+            <p className="wardrobe-caption">A color study for an everyday outfit</p>
+            <div className="apply-color-controls">{applyPalette.map((hex,i)=><label key={i}><span>{['SHOES','TROUSERS','TOP'][i]}</span><input type="color" value={hex} onChange={e=>setApplyPalette(c=>c.map((v,j)=>j===i?e.target.value.toUpperCase():v))}/><code>{hex}</code></label>)}</div>
+            <label className="field-label">LOOK NAME</label><input className="name-input" value={garmentName} onChange={e=>setGarmentName(e.target.value)}/>
+            <label className="field-label">TYPE</label><div className="choice-row">{['Outfit','Work','Weekend','Occasion'].map(v=><button className={garmentType===v?'active':''} onClick={()=>setGarmentType(v)} key={v}>{v}</button>)}</div>
+            <button className="save-palette" onClick={saveWardrobe}>Save look to MY IRO <span>↗</span></button>
+            <div className="saved-section"><div className="section-heading"><div><p className="eyebrow">YOUR WARDROBE</p><h2>Saved looks</h2></div><span className="result-count">{wardrobe.length} SAVED</span></div>
+              {wardrobe.length===0?<p className="empty-note">Your saved looks will appear here.</p>:<div className="saved-list">{wardrobe.map(item=><article className="saved-card" key={item.id}><div className="saved-strip">{item.colors.map((c,i)=><span key={i} style={{background:c}}/>)}</div><div className="saved-info"><strong>{item.name}</strong><small>{item.type} · {item.colors.length} colors</small></div><button onClick={()=>deleteWardrobe(item.id)}>×</button></article>)}</div>}
+            </div>
+          </>}
+          {applyMode==='interiors' && <>
+            <p className="eyebrow">INTERIORS · SPACES IN COLOR</p><h2>Shape a room</h2>
+            <div className="room-scene" style={{'--wall':applyPalette[0],'--sofa':applyPalette[1],'--accent':applyPalette[2]}}>
+              <div className="room-wall"><div className="room-art"><span/></div><div className="room-window"/></div>
+              <div className="room-floor"/><div className="room-sofa"><i/><b/></div><div className="room-plant"><i/><b/></div><div className="room-rug"/>
+            </div>
+            <p className="wardrobe-caption">A simple color composition for a room. Adjust each surface below.</p>
+            <label className="field-label">PROJECT NAME</label><input className="name-input" value={interiorName} onChange={e=>setInteriorName(e.target.value)}/>
+            <div className="apply-color-controls">{applyPalette.map((hex,i)=><label key={i}><span>{['WALL','SOFA / LARGE PIECE','ACCENTS'][i]}</span><input type="color" value={hex} onChange={e=>setApplyPalette(c=>c.map((v,j)=>j===i?e.target.value.toUpperCase():v))}/><code>{hex}</code></label>)}</div>
+            <label className="field-label">ATMOSPHERE</label><div className="choice-row">{['Calm','Balanced','Expressive'].map(v=><button className={interiorStyle===v?'active':''} onClick={()=>setInteriorStyle(v)} key={v}>{v}</button>)}</div>
+            <p className="helper-copy">Use the three colors as a starting point: dominant surface, main furniture and small accents.</p>
+          </>}
+          {applyMode==='inspiration' && <>
+            <p className="eyebrow">INSPIRATION · VISUAL DIRECTION</p><h2>Frame an idea</h2>
+            <label className="field-label">TITLE</label><input className="name-input" value={inspirationTitle} onChange={e=>setInspirationTitle(e.target.value)}/>
+            <div className="inspiration-board">
+              <div className="inspiration-header"><span>IRO / COLOR STUDY</span><span>VOL. 01</span></div>
+              <h3>{inspirationTitle || 'A study in color'}</h3>
+              <div className="inspiration-shapes"><div style={{background:applyPalette[0]}}/><div style={{background:applyPalette[1]}}/><div style={{background:applyPalette[2]}}/></div>
+              <div className="inspiration-footer"><span>COLOR AS A LANGUAGE</span><span>{applyPalette.join(' · ')}</span></div>
+            </div>
+            <p className="wardrobe-caption">A simple art direction board for photography, graphic design or a personal project.</p>
+            <div className="apply-color-controls">{applyPalette.map((hex,i)=><label key={i}><span>COLOR 0{i+1}</span><input type="color" value={hex} onChange={e=>setApplyPalette(c=>c.map((v,j)=>j===i?e.target.value.toUpperCase():v))}/><code>{hex}</code></label>)}</div>
+          </>}
+        </div>
+      </section>}
       {active === 'create' && <section className="create-view">
         <div className="create-intro"><p className="eyebrow">CREATE · COLOR LABORATORY</p><h1>Make<br/><i>your color.</i></h1><p className="hero-copy">A space to compose, adjust and keep color relationships that feel like yours.</p></div>
         <div className="creator-panel">
