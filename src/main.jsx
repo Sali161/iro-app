@@ -206,7 +206,14 @@ function App() {
             <div className="wardrobe-figure">
               <div className="wardrobe-top" style={{background:applyPalette[2]}}/>
               <div className="wardrobe-trousers" style={{background:applyPalette[1]}}/>
-              <div className="wardrobe-shoes" style={{background:applyPalette[0]}}/>
+              <div className="wardrobe-shoes" style={{color:applyPalette[0]}} aria-label="Shoes">
+                <svg viewBox="0 0 150 42" role="img" aria-hidden="true">
+                  <path d="M8 24c8-1 16-6 22-15l8 2c5 8 12 12 22 14l10 2c5 1 8 4 8 8v2H8c-5 0-7-2-7-6 0-4 2-6 7-7Z" fill="currentColor"/>
+                  <path d="M81 24c8-1 16-6 22-15l8 2c5 8 12 12 22 14l10 2c5 1 8 4 8 8v2H81c-5 0-7-2-7-6 0-4 2-6 7-7Z" fill="currentColor"/>
+                  <path d="M27 21l8 2m-3-7 8 7m53-2 8 2m-3-7 8 7" fill="none" stroke="#F1EBDD" strokeWidth="1.8" strokeLinecap="round" opacity=".8"/>
+                  <path d="M7 34h66m2 0h66" fill="none" stroke="#51483E" strokeWidth="1.2" opacity=".28"/>
+                </svg>
+              </div>
             </div>
             <p className="wardrobe-caption">A color study for an everyday outfit</p>
             <div className="apply-color-controls">{applyPalette.map((hex,i)=><label key={i}><span>{['SHOES','TROUSERS','TOP'][i]}</span><input type="color" value={hex} onChange={e=>setApplyPalette(c=>c.map((v,j)=>j===i?e.target.value.toUpperCase():v))}/><code>{hex}</code></label>)}</div>
