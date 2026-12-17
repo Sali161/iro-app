@@ -229,7 +229,7 @@ function App() {
   return <div className="app-shell">
     {toast && <div role="status" aria-live="polite" style={{position:'fixed',left:'50%',bottom:'calc(86px + env(safe-area-inset-bottom, 0px))',transform:'translateX(-50%)',zIndex:1000,background:'#51483E',color:'#F1EBDD',padding:'13px 22px',borderRadius:'3px',fontSize:'13px',letterSpacing:'.04em',boxShadow:'0 8px 28px rgba(0,0,0,.18)',maxWidth:'calc(100vw - 32px)',textAlign:'center',whiteSpace:'nowrap'}}>{toast}</div>}
     <header className="topbar">
-      <button className="brand-lockup" onClick={()=>{setActive('home');setSelected(null)}} aria-label="IRO — The Art of Color, inicio">
+      <button className="brand-lockup" onClick={()=>{setActive('home');setSelected(null)}} aria-label="IRO — The Art of Color, home">
         <span className="brand-type">IRO<span className="brand-kanji">色</span></span>
         <svg className="brand-symbol" viewBox="0 0 64 30" aria-hidden="true">
           <circle cx="25" cy="15" r="13" fill="#D8C6A7"/>
@@ -243,38 +243,18 @@ function App() {
           <span>/</span>
           <button className={language==='en'?'chosen':''} onClick={()=>setAppLanguage('en')} aria-pressed={language==='en'}>EN</button>
         </div>
-        <button className="top-action" aria-label={tr('Back to home','Volver al inicio')} onClick={()=>{setActive('home');setSelected(null)}}>{tr('Home','Inicio')}</button>
+        <button className="top-action" aria-label={tr('Back to archive','Volver al archivo')} onClick={()=>{setActive('home');setSelected(null)}}>{tr('Home','Inicio')}</button>
       </div>
     </header>
 
     <main className="main-content">
       {active === 'home' && <section className="home-cover">
-        <div className="home-art home-art-left" aria-hidden="true"></div>
-        <div className="home-art home-art-right" aria-hidden="true"></div>
-        <div className="home-brand">
-          <span className="home-enso" aria-hidden="true"></span>
-          <div className="home-wordmark">IRO</div>
-          <div className="home-kanji">色</div>
-          <div className="home-tagline">The Art of Color</div>
-        </div>
-        <div className="home-rule"></div>
-        <p className="home-statement">{tr('Discover, create and bring color into your everyday life.','Descubre, crea y aplica el color en tu vida cotidiana.')}</p>
-        <div className="home-sections">
-          {[
-            ['discover',tr('Explore palettes','Explora paletas'),tr('Find inspiration in color','Encuentra inspiración en el color')],
-            ['create',tr('Create your own','Crea las tuyas'),tr('Compose your own palettes','Compón tus propias paletas')],
-            ['apply',tr('Bring color to life','Lleva el color a tu vida'),tr('Fashion, interiors and ideas','Moda, interiores e ideas')],
-            ['identify',tr('Identify color','Identifica colores'),tr('Discover colors in images','Descubre colores en imágenes')],
-            ['myiro',tr('Your collection','Tu colección'),tr('Palettes, favorites and looks','Paletas, favoritos y conjuntos')]
-          ].map(([id,title,desc])=><button className="home-section-card" key={id} onClick={()=>{setActive(id);setSelected(null)}}>
-            <span className="home-section-icon"><Mark type={id}/></span>
-            <strong>{id==='myiro'?'MY IRO':id.toUpperCase()}</strong>
-            <span className="home-section-title">{title}</span>
-            <span className="home-section-desc">{desc}</span>
-            <span className="home-section-arrow">↗</span>
-          </button>)}
-        </div>
-        <p className="home-footer">IRO · 色 · A PERSONAL ATLAS OF COLOR</p>
+        <div className="home-emblem"><span>IRO</span><i>色</i><b aria-hidden="true"></b></div>
+        <p className="home-kicker">THE ART OF COLOR</p>
+        <h1>{tr('A quieter way','Otra forma de')}<br/><i>{tr('seeing color.','mirar el color.')}</i></h1>
+        <p className="home-copy">{tr('Discover, create and bring color into everyday life.','Descubre, crea y lleva el color a tu vida cotidiana.')}</p>
+        <div className="home-section-label">{tr('EXPLORE IRO','EXPLORA IRO')}</div>
+        <div className="home-links">{tabs.map(([id,label])=><button key={id} onClick={()=>{setActive(id);setSelected(null)}}><Mark type={id}/><span><strong>{label}</strong><small>{id==='discover'?tr('Explore color palettes','Explora paletas de color'):id==='create'?tr('Build your own palettes','Crea tus propias paletas'):id==='apply'?tr('Bring color into spaces','Aplica el color a tus espacios'):id==='identify'?tr('Find colors in a photo','Identifica colores en fotos'):tr('Keep your collection','Tu colección personal')}</small></span><b>↗</b></button>)}</div>
       </section>}
       {active === 'discover' && <>
         {selected ? <section className="detail-view">
@@ -292,28 +272,21 @@ function App() {
           <div className="color-list">{swatches(selected).map((hex,i)=><div className="color-row" key={i}><span className="color-dot" style={{background:hex}}/><div><strong>{selected[`color_${i+1}`] || 'Color'}</strong><small>{selected[`color_${i+1}_ja`] || ''}</small></div><code>{hex}</code></div>)}</div>
           {selected.canonical_url && <a className="source-link" href={selected.canonical_url} target="_blank" rel="noreferrer">View source ↗</a>}
         </section> : <>
-          <section className="discover-hero">
-            <p className="eyebrow">IRO · THE COLOR ARCHIVE</p>
-            <h1>{tr('Discover','Descubre')}<br/><i>{tr('the harmony of color.','la armonía del color.')}</i></h1>
-            <p className="hero-copy">{tr('Explore palettes, moods and visual worlds.','Explora paletas, matices y universos visuales.')}</p>
+          <section className="discover-hero discover-heading">
+            <p className="eyebrow">IRO · {tr('THE COLOR ARCHIVE','EL ARCHIVO DE COLOR')}</p>
+            <h1>{tr('Discover','Descubre')}<i>.</i></h1>
+            <p className="hero-copy">{tr('Explore palettes, tones and color relationships.','Explora paletas, tonos y relaciones cromáticas.')}</p>
           </section>
           <section className="archive">
-            <div className="section-heading"><div><p className="eyebrow">{tr('THE ARCHIVE','EL ARCHIVO')}</p><h2>{tr('Color palettes','Paletas de color')}</h2></div><span className="result-count">{loading ? '…' : `${total} ${tr('palettes','paletas')}`}</span></div>
+            <div className="section-heading"><div><p className="eyebrow">{tr('THE ARCHIVE','EL ARCHIVO')}</p><h2>{tr('Color combinations','Combinaciones de color')}</h2></div><span className="result-count">{loading ? '…' : `${total} ${tr('palettes','paletas')}`}</span></div>
             <label className="searchbox"><span>⌕</span><input value={search} onChange={e=>setSearch(e.target.value)} placeholder={tr('Search colors, names or moods…','Buscar colores, nombres o matices…')}/>{search && <button onClick={()=>setSearch('')} aria-label={tr("Clear search","Borrar búsqueda")}>×</button>}</label>
-            <div className="filter-row">{[['all',tr('All','Todas')],['2',tr('Two colors','Dos colores')],['3',tr('Three colors','Tres colores')],['4',tr('Four colors','Cuatro colores')]].map(([v,l])=><button key={v} onClick={()=>setCount(v)} className={count===v?'active':''}>{l}</button>)}</div>
-            {loading ? <p className="status">{tr('Loading the color archive…','Cargando el archivo cromático…')}</p> : error ? <p className="status error">{tr('Connection:','Conexión:')} {error}</p> : filtered.length===0 ? <p className="status">{tr('No combinations found. Try another search.','No se han encontrado combinaciones. Prueba otra búsqueda.')}</p> :
-              <div className="palette-gallery">{filtered.map((p,index)=>{
-                const photos=['photo-1474979266404-7eaacbcd87c5','photo-1500530855697-b586d89ba3ee','photo-1511818966892-d7d671e672a2','photo-1490750967868-88aa4486c946','photo-1579783902614-a3fb3927b6a5','photo-1464822759023-fed622ff2c3b'];
-                return <article className="gallery-card" key={p.slug}>
-                  <button className="gallery-open" onClick={()=>setSelected(p)} aria-label={`${tr('Open palette','Abrir paleta')} ${p.title || p.slug}`}>
-                    <div className="gallery-card-heading"><span className="gallery-mark"><Mark type={['discover','create','apply','identify','myiro'][index%5]}/></span><span className="gallery-title-wrap"><strong>{p.title || p.slug}</strong><small>{(p.dominant_hue || p.title_ja || 'IRO PALETTE').toUpperCase()}</small></span><span className="gallery-open-arrow">↗</span></div>
-                    <div className="gallery-photo" style={{backgroundImage:`url(https://images.unsplash.com/${photos[index%photos.length]}?auto=format&fit=crop&w=900&q=82)`}}></div>
-                    <div className="gallery-swatches">{swatches(p).map((hex,i)=><span key={i} style={{background:hex}} title={hex}/>)}</div>
-                    <div className="gallery-card-footer"><span>{p.color_count} {tr('COLORS','COLORES')}</span><span>{(p.era || 'IRO ARCHIVE').toUpperCase()}</span></div>
-                  </button>
-                  <button className={`gallery-favorite ${favorites.some(item=>item.slug===p.slug)?'is-saved':''}`} onClick={()=>toggleFavorite(p)} aria-label={favorites.some(item=>item.slug===p.slug)?tr('Remove favorite','Quitar favorito'):tr('Add favorite','Añadir favorito')}>{favorites.some(item=>item.slug===p.slug)?'♥':'♡'}</button>
-                </article>;
-              })}</div>
+            <div className="filter-row">{[['all',tr('All','Todos')],['2',tr('Two colors','Dos colores')],['3',tr('Three colors','Tres colores')],['4',tr('Four colors','Cuatro colores')]].map(([v,l])=><button key={v} onClick={()=>setCount(v)} className={count===v?'active':''}>{l}</button>)}</div>
+            {loading ? <p className="status">{tr('Loading the color archive…','Cargando el archivo cromático…')}</p> : error ? <p className="status error"> {tr('Connection:','Conexión:')} {error}</p> : filtered.length===0 ? <p className="status">{tr('No combinations found. Try another search.','No se han encontrado combinaciones. Prueba otra búsqueda.')}</p> :
+              <div className="palette-list">{filtered.map(p=><button className="palette-card" key={p.slug} onClick={()=>setSelected(p)}>
+                <div className="palette-card-top"><span className="palette-mark"><Mark type="discover"/></span><span className="card-arrow">↗</span></div>
+                <div className="palette-card-info"><div className="palette-title-line"><h3>{p.title || p.slug}</h3><span>{p.color_count} {tr('COLORS','COLORES')}</span></div><p>{p.title_ja || ''}</p><small>{(p.dominant_hue || 'COLOR').toUpperCase()} · {(p.era || 'IRO ARCHIVE').toUpperCase()}</small></div>
+                <div className="palette-strip">{swatches(p).map((hex,i)=><span key={i} style={{background:hex}} title={hex}/>)}</div>
+              </button>)}</div>
             }
           </section>
         </>}
@@ -448,14 +421,14 @@ function App() {
           <div className="myiro-palette-list">{wardrobe.map(item=><article className="myiro-palette" key={item.id}><div className="myiro-palette-strip">{item.colors.map((hex,i)=><span key={i} style={{background:hex}}/>)}</div><div className="myiro-palette-label"><strong>{item.name}</strong><small>{item.type} · {item.colors.length} colors</small></div></article>)}</div>}
         </div>}
       </section>}
-      {!['home','discover','create','myiro','apply','identify'].includes(active) && <section className="coming-soon"><p className="eyebrow">{currentTab?.[1]}</p><Mark type={active}/><h1>{currentTab?.[2]}</h1><p>{tr('This section is not available yet.','Esta sección todavía no está disponible.')}</p><button onClick={()=>setActive('home')}>{tr('Back to home','Volver al inicio')}</button></section>}
+      {active !== 'home' && active !== 'discover' && active !== 'create' && active !== 'myiro' && active !== 'apply' && active !== 'identify' && <section className="coming-soon"><p className="eyebrow">{currentTab?.[1]}</p><Mark type={active}/><h1>{currentTab?.[2]}</h1><p>Esta sección formará parte de tu espacio de color. Estamos construyendo IRO paso a paso.</p><button onClick={()=>setActive('discover')}>{tr('Back to Discover','Volver a Discover')}</button></section>}
     </main>
 
-    {active !== 'home' && <nav className="bottom-nav" aria-label="Navegación principal">
+    <nav className={`bottom-nav ${active==='home'?'nav-hidden':''}`} aria-label={tr("Main navigation","Navegación principal")}>
       {tabs.map(([id,label])=><button key={id} className={active===id?'selected':''} onClick={()=>{setActive(id);setSelected(null)}} aria-label={label}>
-        <Mark type={id}/><span>{label}</span>
+        <Mark type={id}/><span>{id==='myiro'?'MY IRO':label}</span>
       </button>)}
-    </nav>}
+    </nav>
   </div>;
 }
 createRoot(document.getElementById('root')).render(<App/>);
