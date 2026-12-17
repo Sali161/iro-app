@@ -123,111 +123,131 @@ function colorName(hex, language = 'en') {
 }
 
 
-// Translate catalogue palette titles for display only. Supabase source titles
-// remain untouched; this function is applied only at render time.
+// Spanish names for the historical colour nomenclature used by the catalogue.
+// The source titles in Supabase are never modified. Standard pigment names use
+// their established Spanish forms; Ridgway's rare historical names are
+// translated descriptively where possible and otherwise retain the proper name.
 function paletteTitle(title, language = 'en') {
   if (!title) return '';
-  // Catalogue titles may contain a mixture of English and Spanish.
-  // Translate both directions for display only; never modify Supabase data.
-  const esToEn = [
-    [/\bgrisáceo\b/gi, 'grayish'], [/\bgrisacea\b/gi, 'grayish'],
-    [/\balbaricoque\b/gi, 'apricot'], [/\bturquesa\b/gi, 'turquoise'],
-    [/\bamarillo\b/gi, 'yellow'], [/\bnaranja\b/gi, 'orange'],
-    [/\bvioleta\b/gi, 'violet'], [/\bmorado\b/gi, 'purple'],
-    [/\bverde\b/gi, 'green'], [/\bazul\b/gi, 'blue'],
-    [/\bblanco\b/gi, 'white'], [/\bnegro\b/gi, 'black'],
-    [/\brojo\b/gi, 'red'], [/\brosado\b/gi, 'pink'], [/\brosa\b/gi, 'pink'],
-    [/\bmarrón\b/gi, 'brown'], [/\bmarron\b/gi, 'brown'],
-    [/\bgris\b/gi, 'gray'], [/\bbeige\b/gi, 'beige'],
-    [/\bmarfil\b/gi, 'ivory'], [/\bcrema\b/gi, 'cream'],
-    [/\bcoral\b/gi, 'coral'], [/\bcaqui\b/gi, 'khaki'],
-    [/\boliva\b/gi, 'olive'], [/\bmenta\b/gi, 'mint'],
-    [/\bplateado\b/gi, 'silver'], [/\bdorado\b/gi, 'gold'],
-    [/\bcarbón\b/gi, 'charcoal'], [/\bcarbon\b/gi, 'charcoal'],
-    [/\bclaro\b/gi, 'light'], [/\boscuro\b/gi, 'dark'],
-    [/\bpálido\b/gi, 'pale'], [/\bpalido\b/gi, 'pale'],
-    [/\bapagado\b/gi, 'muted'], [/\bsuave\b/gi, 'soft'],
-    [/\bintenso\b/gi, 'deep'], [/\bprofundo\b/gi, 'deep'],
-    [/\bacónito\b/gi, 'aconite'], [/\baconito\b/gi, 'aconite'],
-    [/\bantwerp\b/gi, 'Antwerp']
-  ];
-  const enToEs = [
-    [/\bLight Grayish Olive\b/gi, 'Oliva grisáceo claro'],
-    [/\bDark Grayish Olive\b/gi, 'Oliva grisáceo oscuro'],
-    [/\bTurquoise Green\b/gi, 'Verde turquesa'],
-    [/\bOlive Yellow\b/gi, 'Amarillo oliva'],
-    [/\bApricot Orange\b/gi, 'Naranja albaricoque'],
-    [/\bApricot Yellow\b/gi, 'Amarillo albaricoque'],
-    [/\bDark Soft Violet\b/gi, 'Violeta suave oscuro'],
-    [/\bSoft Violet\b/gi, 'Violeta suave'],
-    [/\bAconite Violet\b/gi, 'Violeta acónito'],
-    [/\bAntwerp Blue\b/gi, 'Azul de Amberes'],
-    [/\bDull Violet Black\b/gi, 'Violeta negro apagado'],
-    [/\bLight Grayish\b/gi, 'Grisáceo claro'],
-    [/\bGrayish Olive\b/gi, 'Oliva grisáceo'],
-    [/\bPale Blue\b/gi, 'Azul pálido'],
-    [/\bDeep Blue\b/gi, 'Azul intenso'],
-    [/\bLight Blue\b/gi, 'Azul claro'],
-    [/\bDark Blue\b/gi, 'Azul oscuro'],
-    [/\bLight Green\b/gi, 'Verde claro'],
-    [/\bDark Green\b/gi, 'Verde oscuro'],
-    [/\bLight Gray\b/gi, 'Gris claro'],
-    [/\bDark Gray\b/gi, 'Gris oscuro']
-  ];
-  const enWords = [
-    [/\balbaricoque\b/gi,'Apricot'], [/\bturquesa\b/gi,'Turquoise'],
-    [/\bamarillo\b/gi,'Yellow'], [/\bnaranja\b/gi,'Orange'],
-    [/\bvioleta\b/gi,'Violet'], [/\bmorado\b/gi,'Purple'],
-    [/\bverde\b/gi,'Green'], [/\bazul\b/gi,'Blue'],
-    [/\bblanco\b/gi,'White'], [/\bnegro\b/gi,'Black'],
-    [/\brojo\b/gi,'Red'], [/\brosa\b/gi,'Pink'],
-    [/\bmarrón\b/gi,'Brown'], [/\bmarron\b/gi,'Brown'],
-    [/\bgris\b/gi,'Gray'], [/\bbeige\b/gi,'Beige'],
-    [/\bmarfil\b/gi,'Ivory'], [/\bcrema\b/gi,'Cream'],
-    [/\bcoral\b/gi,'Coral'], [/\bcaqui\b/gi,'Khaki'],
-    [/\boliva\b/gi,'Olive'], [/\bmenta\b/gi,'Mint'],
-    [/\bplateado\b/gi,'Silver'], [/\bdorado\b/gi,'Gold'],
-    [/\bcarbón\b/gi,'Charcoal'], [/\bcarbon\b/gi,'Charcoal'],
-    [/\bclaro\b/gi,'Light'], [/\boscuro\b/gi,'Dark'],
-    [/\bpálido\b/gi,'Pale'], [/\bpalido\b/gi,'Pale'],
-    [/\bapagado\b/gi,'Muted'], [/\bsuave\b/gi,'Soft'],
-    [/\bintenso\b/gi,'Deep'], [/\bprofundo\b/gi,'Deep'],
-    [/\bacónito\b/gi,'Aconite'], [/\baconito\b/gi,'Aconite']
-  ];
+  if (language !== 'es') return String(title);
+  const exact = new Map([
+    ['Burnt Sienna', 'Siena tostada'],
+    ['Raw Sienna', 'Siena natural'],
+    ['Vandyke Brown', 'Pardo Van Dyck'],
+    ['Vandyke Red', 'Rojo Van Dyck'],
+    ['Buffy Citrine', 'Citrino ante'],
+    ['Ivory Buff', 'Ante marfil'],
+    ['Cinnamon Buff', 'Ante canela'],
+    ['Olive Buff', 'Ante oliva'],
+    ['Pale Lemon Yellow', 'Amarillo limón pálido'],
+    ['Lemon Yellow', 'Amarillo limón'],
+    ['Apricot Yellow', 'Amarillo albaricoque'],
+    ['Apricot Orange', 'Naranja albaricoque'],
+    ['Dull Blue Violet', 'Violeta azulado apagado'],
+    ['Dull Violet Black', 'Negro violáceo apagado'],
+    ['Yellow Ocher', 'Ocre amarillo'],
+    ['Yellow Ochre', 'Ocre amarillo'],
+    ['English Red', 'Rojo inglés'],
+    ['Madder Brown', 'Marrón de granza'],
+    ['Carmine Red', 'Rojo carmín'],
+    ['Eosine Pink', 'Rosa de eosina'],
+    ['Seashell Pink', 'Rosa concha'],
+    ['Corinthian Pink', 'Rosa corintio'],
+    ['Pompeian Red', 'Rojo pompeyano'],
+    ['Etruscan Red', 'Rojo etrusco'],
+    ['Spinel Red', 'Rojo espinela'],
+    ['Cinnamon Rufous', 'Canela rojiza'],
+    ['Cinnamon-Brown', 'Marrón canela'],
+    ['Cinnamon Buff', 'Ante canela'],
+    ['Pale Raw Umber', 'Sombra natural pálida'],
+    ['Raw Umber', 'Sombra natural'],
+    ['Burnt Umber', 'Sombra tostada'],
+    ['Pale Burnt Lake', 'Laca tostada pálida'],
+    ['Burnt Lake', 'Laca tostada'],
+    ['Citrine', 'Citrino'],
+    ['Dark Citrine', 'Citrino oscuro'],
+    ['Buff', 'Ante'],
+  ]);
   let result = String(title);
-  // Repair known mixed-language catalogue records where word order is mixed.
-  const mixedTitles = [
-    [/Aconite\s+violeta\s+y\s+oscuro\s+Soft\s+violeta/gi, language === 'es' ? 'Violeta acónito y violeta suave oscuro' : 'Aconite Violet & Dark Soft Violet'],
-    [/Antwerp\s+azul\s+y\s+apagado\s+violeta\s+negro/gi, language === 'es' ? 'Azul de Amberes y violeta negro apagado' : 'Antwerp Blue & Dull Violet Black']
-  ];
-  for (const [pattern, replacement] of mixedTitles) result = result.replace(pattern, replacement);
-  if (language === 'es') {
-    // Replace complete compound colour names first, then any remaining words.
-    for (const [pattern, replacement] of enToEs) result = result.replace(pattern, replacement);
-    const words = [
-      [/\bApricot\b/gi,'albaricoque'], [/\bOrange\b/gi,'naranja'],
-      [/\bOlive\b/gi,'oliva'], [/\bYellow\b/gi,'amarillo'],
-      [/\bKhaki\b/gi,'caqui'], [/\bTurquoise\b/gi,'turquesa'],
-      [/\bGreen\b/gi,'verde'], [/\bWhite\b/gi,'blanco'],
-      [/\bBlack\b/gi,'negro'], [/\bBlue\b/gi,'azul'],
-      [/\bRed\b/gi,'rojo'], [/\bPink\b/gi,'rosa'],
-      [/\bPurple\b/gi,'morado'], [/\bViolet\b/gi,'violeta'],
-      [/\bBrown\b/gi,'marrón'], [/\bGray\b/gi,'gris'], [/\bGrey\b/gi,'gris'],
-      [/\bBeige\b/gi,'beige'], [/\bIvory\b/gi,'marfil'], [/\bCream\b/gi,'crema'],
-      [/\bCoral\b/gi,'coral'], [/\bTeal\b/gi,'verde azulado'], [/\bMint\b/gi,'menta'],
-      [/\bSilver\b/gi,'plateado'], [/\bGold\b/gi,'dorado'], [/\bCharcoal\b/gi,'carbón'],
-      [/\bLight\b/gi,'claro'], [/\bDark\b/gi,'oscuro'], [/\bPale\b/gi,'pálido'],
-      [/\bMuted\b/gi,'apagado'], [/\bSoft\b/gi,'suave'], [/\bDeep\b/gi,'intenso'],
-      [/\bAconite\b/gi,'acónito']
-    ];
-    for (const [pattern, replacement] of words) result = result.replace(pattern, replacement);
-    result = result.replace(/\s*&\s*/g, ' y ').replace(/\s+/g, ' ').trim();
-    result = result.replace(/\by ([A-ZÁÉÍÓÚ])/g, (_, letter) => 'y ' + letter.toLocaleLowerCase('es'));
-    return result.charAt(0).toLocaleUpperCase('es') + result.slice(1);
+  // Longest phrases first, preserving the historical meaning of pigment names.
+  for (const [from, to] of [...exact.entries()].sort((a,b) => b[0].length-a[0].length)) {
+    result = result.replace(new RegExp('\\b' + from.split(' ').join('\\s+') + '\\b', 'gi'), to);
   }
-  for (const [pattern, replacement] of esToEn) result = result.replace(pattern, replacement);
-  result = result.replace(/\s+y\s+/gi, ' & ').replace(/\s*&\s*/g, ' & ').replace(/\s+/g, ' ').trim();
-  return result.charAt(0).toLocaleUpperCase('en') + result.slice(1);
+  const words = {
+    'Pale':'pálido', 'Light':'claro', 'Dark':'oscuro', 'Deep':'intenso',
+    'Dull':'apagado', 'Dusky':'sombrío', 'Muted':'apagado', 'Grayish':'grisáceo',
+    'Blackish':'negruzco', 'Pinkish':'rosáceo', 'Brownish':'parduzco',
+    'Purplish':'violáceo', 'Reddish':'rojizo', 'Yellowish':'amarillento',
+    'Greenish':'verdoso', 'Bluish':'azulado', 'Ochraceous':'ocráceo',
+    'Vinaceous':'vinoso', 'Glaucous':'glauco', 'Rufous':'rojizo',
+    'Scarlet':'escarlata', 'Crimson':'carmesí', 'Vermillion':'bermellón',
+    'Vermilion':'bermellón', 'Orange':'naranja', 'Yellow':'amarillo',
+    'Green':'verde', 'Blue':'azul', 'Red':'rojo', 'Pink':'rosa',
+    'Purple':'púrpura', 'Violet':'violeta', 'Brown':'marrón',
+    'Gray':'gris', 'Grey':'gris', 'Black':'negro', 'White':'blanco',
+    'Ivory':'marfil', 'Cream':'crema', 'Olive':'oliva', 'Sea':'mar',
+    'Turquoise':'turquesa', 'Slate':'pizarra', 'Silver':'plateado',
+    'Gold':'dorado', 'Golden':'dorado', 'Coral':'coral', 'Apricot':'albaricoque',
+    'Peach':'melocotón', 'Rose':'rosa', 'Lavender':'lavanda',
+    'Mauve':'malva', 'Indigo':'índigo', 'Navy':'marino',
+    'Ultramarine':'ultramar', 'Cobalt':'cobalto', 'Lapis':'lapislázuli',
+    'Celadon':'celadón', 'Persimmon':'caqui', 'Cherry':'cereza',
+    'Blossom':'flor de cerezo', 'Young':'joven', 'Bamboo':'bambú',
+    'Grass':'hierba', 'Spring':'primavera', 'Bitter':'amargo',
+    'Evergreen':'perenne', 'Dianthus':'clavel', 'Water':'agua',
+    'Matcha':'matcha', 'Silk':'seda', 'Lead':'plomo', 'Ink':'tinta',
+    'Chalk':'tiza', 'Raw':'natural', 'Burnt':'tostado', 'Unbleached':'crudo',
+    'Warm':'cálido', 'Fawn':'leonado', 'Chestnut':'castaño',
+    'Scorched':'quemado', 'Sky':'cielo', 'Pine':'pino', 'Mouse':'ratón',
+    'Turmeric':'cúrcuma', 'Tobacco':'tabaco', 'Taupe':'gris pardo',
+    'Pistachio':'pistacho', 'Lilac':'lila', 'Fresh':'fresco',
+    'Maple':'arce', 'Neutral':'neutro', 'Porcelain':'porcelana',
+    'Old':'viejo', 'Brick':'ladrillo', 'Ecru':'crudo',
+    'Cameo':'camafeo', 'Citrus':'cítrico', 'Citron':'cidra',
+    'Russet':'rojizo', 'Drab':'pardo grisáceo', 'Ocher':'ocre',
+    'Ochre':'ocre', 'Khaki':'caqui', 'Madder':'granza',
+    'Carmine':'carmín', 'Cinnamon':'canela', 'Sienna':'siena',
+    'Eosine':'eosina', 'Grenadine':'granadina', 'Salmon':'salmón',
+    'Citrine':'citrino', 'Vandyke':'Van Dyck', 'Spinel':'espinela',
+    'Etruscan':'etrusco', 'Naples':'Nápoles', 'Pompeian':'pompeyano',
+    'Pyrite':'pirita', 'Spectrum':'espectral', 'Jasper':'jaspe',
+    'Viridian':'viridiano', 'Ochre':'ocre', 'Sepia':'sepia',
+    'Chromium':'cromo', 'Indian':'indio', 'Pomegranite':'granate',
+    'Sulpher':'azufre', 'Sulphur':'azufre', 'Sulphine':'sulfíneo',
+    'Eugenia':'eugenia', 'Etruscan':'etrusco', 'Aconite':'acónito',
+    'Laelia':'laelia', 'Wisteria':'glicinia', 'Bellflower':'campanilla',
+    'Hydrangea':'hortensia', 'Valerian':'valeriana', 'Artemesia':'artemisa',
+    'Kerria':'kerria', 'Wisteria':'glicinia', 'Rikyū':'Rikyū',
+    'Ao':'azul', 'Benzol':'benzol', 'Helvetia':'Helvetia',
+    'Cossack':'cosaco', 'Antwarp':'Amberes', 'Antwerp':'Amberes',
+    'Veronia':'veronia', 'Vistoris':'Vistoris', 'Rainette':'Rainette',
+    'Lyons':'Lyon', 'Calamine':'calamina', 'Tyrian':'tirio',
+    'King':'rey', 'Hay':'Hay', 'Poel':'Poel', 'Vandar':'Vandar',
+    'Lincoln':'Lincoln', 'Venice':'Venecia', 'Medici':'Médici',
+    'Krongbergs':'Krongbergs', 'Diamine':'diamina', 'Eugenia':'eugenia',
+    'Rosolanc':'Rosolanc', 'Hermosa':'Hermosa', 'Olympic':'olímpico',
+    'Isabella':'isabela', 'Cotinga':'cotinga', 'Salvia':'salvia',
+    'Nile':'Nilo', 'Tawny':'leonado', 'Vinaceous':'vinoso',
+    'Plumbeous':'plomizo', 'Glaucous':'glauco', 'Ochraceous':'ocráceo',
+    'Eosine':'eosina', 'Cameo':'camafeo', 'Cossack':'cosaco',
+    'Mauve':'malva', 'Lake':'laca', 'Color':'color'
+  };
+  result = result.replace(/[A-Za-zÀ-ÿ]+(?:['’][A-Za-z]+)?/g, token => {
+    const clean = token.replace(/[’]/g,"'");
+    const mapped = words[clean] || words[clean[0].toUpperCase()+clean.slice(1).toLowerCase()];
+    return mapped || token;
+  });
+  result = result.replace(/\s*&\s*/g, ' y ').replace(/\s*,\s*/g, ', ').replace(/\s+/g, ' ').trim();
+  result = result.replace(/\s+\+\s*(\d+)/g, ' +$1');
+  result = result.toLocaleLowerCase('es');
+  result = result.replace(/\bvan dyck\b/g, 'Van Dyck')
+    .replace(/\bvan der poel\b/g, 'Van der Poel')
+    .replace(/\brikyū\b/g, 'Rikyū')
+    .replace(/\bhelvetia\b/g, 'Helvetia')
+    .replace(/\blincoln\b/g, 'Lincoln')
+    .replace(/\bvenecia\b/g, 'Venecia')
+    .replace(/\bnápoles\b/g, 'Nápoles');
+  return result.charAt(0).toLocaleUpperCase('es') + result.slice(1);
 }
 
 function createHarmony(hex, kind) {
