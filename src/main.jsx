@@ -71,6 +71,57 @@ function hslToHex(h,s,l) {
   else if(h<240){g=x;b=c;} else if(h<300){r=x;b=c;} else {r=c;b=x;}
   return '#'+[r,g,b].map(v=>Math.round((v+m)*255).toString(16).padStart(2,'0')).join('').toUpperCase();
 }
+function colorName(hex, language = 'en') {
+  const [h, s, l] = hexToHsl(hex);
+  const es = language === 'es';
+  const words = {
+    black: es ? 'Negro' : 'Black',
+    charcoal: es ? 'Carbón' : 'Charcoal',
+    gray: es ? 'Gris' : 'Gray',
+    silver: es ? 'Gris claro' : 'Silver',
+    white: es ? 'Blanco' : 'White',
+    ivory: es ? 'Marfil' : 'Ivory',
+    brown: es ? 'Marrón' : 'Brown',
+    burgundy: es ? 'Burdeos' : 'Burgundy',
+    red: es ? 'Rojo' : 'Red',
+    orange: es ? 'Naranja' : 'Orange',
+    yellow: es ? 'Amarillo' : 'Yellow',
+    green: es ? 'Verde' : 'Green',
+    teal: es ? 'Verde azulado' : 'Teal',
+    cyan: es ? 'Cian' : 'Cyan',
+    blue: es ? 'Azul' : 'Blue',
+    violet: es ? 'Violeta' : 'Violet',
+    purple: es ? 'Morado' : 'Purple',
+    pink: es ? 'Rosa' : 'Pink',
+    light: es ? 'Claro' : 'Light',
+    dark: es ? 'Oscuro' : 'Dark',
+    muted: es ? 'Apagado' : 'Muted'
+  };
+  if (l <= 9) return words.black;
+  if (s < 12) {
+    if (l >= 94) return words.white;
+    if (l >= 83) return words.ivory;
+    if (l >= 68) return words.silver;
+    if (l <= 22) return words.charcoal;
+    return words.gray;
+  }
+  let base;
+  if (h < 15 || h >= 345) base = l < 34 ? words.burgundy : words.red;
+  else if (h < 40) base = (l < 43 && s < 72) ? words.brown : words.orange;
+  else if (h < 68) base = words.yellow;
+  else if (h < 155) base = words.green;
+  else if (h < 190) base = words.teal;
+  else if (h < 215) base = words.cyan;
+  else if (h < 255) base = words.blue;
+  else if (h < 285) base = words.violet;
+  else if (h < 320) base = words.purple;
+  else base = words.pink;
+  if (l < 27 && base !== words.brown && base !== words.burgundy) return `${words.dark} ${base.toLowerCase()}`;
+  if (l > 77) return `${words.light} ${base.toLowerCase()}`;
+  if (s < 38) return `${words.muted} ${base.toLowerCase()}`;
+  return base;
+}
+
 function createHarmony(hex, kind) {
   const [h,s,l]=hexToHsl(hex);
   const shifts = kind==='complementary' ? [0,180] : kind==='triadic' ? [0,120,240] : [-30,0,30];
@@ -408,7 +459,7 @@ function App() {
           <div className="detail-swatches">{swatches(selected).map((hex,i)=><div key={i} style={{background:hex}}><span>{hex}</span></div>)}</div>
           <p className="detail-summary">{selected.summary}</p>
           <div className="detail-meta"><span>{t("ERA")}</span><strong>{selected.era || '—'}</strong><span>{t("MOOD")}</span><strong>{(selected.moods || '—').replaceAll('|',' · ')}</strong><span>{t("HUE")}</span><strong>{selected.dominant_hue || '—'}</strong></div>
-          <div className="color-list">{swatches(selected).map((hex,i)=><div className="color-row" key={i}><span className="color-dot" style={{background:hex}}/><div><strong>{selected[`color_${i+1}`] || t('Color')}</strong><small>{selected[`color_${i+1}_ja`] || ''}</small></div><code>{hex}</code></div>)}</div>
+          <div className="color-list">{swatches(selected).map((hex,i)=><div className="color-row" key={i}><span className="color-dot" style={{background:hex}}/><div><strong>{colorName(hex, language)}</strong><small>{[selected[`color_${i+1}`], selected[`color_${i+1}_ja`]].filter(Boolean).join(' · ')}</small></div><code>{hex}</code></div>)}</div>
           {selected.canonical_url && <a className="source-link" href={selected.canonical_url} target="_blank" rel="noreferrer">{t('View source ↗')}</a>}
         </section> : <>
           <section className="discover-hero">
@@ -441,9 +492,9 @@ function App() {
             <img className="identify-photo" src={identifyImage} alt={t("Uploaded photograph for color identification")} onLoad={analyzeImage} onClick={pickImageColor}/>
             <p className="photo-hint">{t("Tap or click anywhere on the photograph to identify that color.")}</p>
           </div>
-          <div className="picked-color-panel"><div className="picked-preview" style={{background:pickedColor}}/><div className="picked-meta"><span className="eyebrow">{t("SELECTED COLOR")}</span><strong>{pickedColor}</strong><small>HEX · RGB {pickedColor.match(/[A-Fa-f0-9]{2}/g)?.map(v=>parseInt(v,16)).join(', ')}</small></div><button onClick={()=>{navigator.clipboard?.writeText(pickedColor)}}>{t("Copy HEX")}</button></div>
+          <div className="picked-color-panel"><div className="picked-preview" style={{background:pickedColor}}/><div className="picked-meta"><span className="eyebrow">{t("SELECTED COLOR")}</span><strong>{colorName(pickedColor, language)}</strong><small>{pickedColor} · RGB {pickedColor.match(/[A-Fa-f0-9]{2}/g)?.map(v=>parseInt(v,16)).join(', ')}</small></div><button onClick={()=>{navigator.clipboard?.writeText(pickedColor)}}>{t("Copy HEX")}</button></div>
           <div className="identified-palette"><div className="section-heading"><div><p className="eyebrow">{t("IMAGE ANALYSIS")}</p><h2>{t("Dominant colors")}</h2></div><span className="result-count">{identifyColors.length} {t('COLORS')}</span></div>
-            <div className="identified-swatches">{identifyColors.map((hex,i)=><button key={hex} onClick={()=>setPickedColor(hex)} title={language==='es'?`Seleccionar ${hex}`:`Select ${hex}`} style={{background:hex}}><span>{hex}</span></button>)}</div>
+            <div className="identified-swatches">{identifyColors.map((hex,i)=><button key={hex} onClick={()=>setPickedColor(hex)} title={language==='es'?`Seleccionar ${hex}`:`Select ${hex}`} style={{background:hex}}><span><b>{colorName(hex, language)}</b><small>{hex}</small></span></button>)}</div>
             <button className="save-palette" onClick={useIdentifiedPalette} disabled={!identifyColors.length}>{t("Use palette in CREATE")} <span>↗</span></button>
           </div>
           <button className="text-action" onClick={()=>{URL.revokeObjectURL(identifyImage);setIdentifyImage('');setIdentifyColors([]);setIdentifyFileName('')}}>{t("Remove photograph")}</button>
@@ -472,7 +523,7 @@ function App() {
               </div>
             </div>
             <p className="wardrobe-caption">{t("A color study for an everyday outfit")}</p>
-            <div className="apply-color-controls">{applyPalette.map((hex,i)=><label key={i}><span>{t(['SHOES','TROUSERS','TOP'][i])}</span><input type="color" value={hex} onChange={e=>setApplyPalette(c=>c.map((v,j)=>j===i?e.target.value.toUpperCase():v))}/><code>{hex}</code></label>)}</div>
+            <div className="apply-color-controls">{applyPalette.map((hex,i)=><label key={i}><span>{t(['SHOES','TROUSERS','TOP'][i])}</span><input type="color" value={hex} onChange={e=>setApplyPalette(c=>c.map((v,j)=>j===i?e.target.value.toUpperCase():v))}/><code>{hex}</code><small className="color-name">{colorName(hex, language)}</small></label>)}</div>
             <label className="field-label">{t("LOOK NAME")}</label><input className="name-input" value={garmentName} onChange={e=>setGarmentName(e.target.value)}/>
             <label className="field-label">{t("TYPE")}</label><div className="choice-row">{['Outfit','Work','Weekend','Occasion'].map(v=><button className={garmentType===v?'active':''} onClick={()=>setGarmentType(v)} key={v}>{t(v)}</button>)}</div>
             <button className="save-palette" onClick={saveWardrobe}>{t('Save look to MY IRO')} <span>↗</span></button>
@@ -488,7 +539,7 @@ function App() {
             </div>
             <p className="wardrobe-caption">{t("A simple color composition for a room. Adjust each surface below.")}</p>
             <label className="field-label">{t("PROJECT NAME")}</label><input className="name-input" value={interiorName} onChange={e=>setInteriorName(e.target.value)}/>
-            <div className="apply-color-controls">{applyPalette.map((hex,i)=><label key={i}><span>{t(['WALL','SOFA / LARGE PIECE','ACCENTS'][i])}</span><input type="color" value={hex} onChange={e=>setApplyPalette(c=>c.map((v,j)=>j===i?e.target.value.toUpperCase():v))}/><code>{hex}</code></label>)}</div>
+            <div className="apply-color-controls">{applyPalette.map((hex,i)=><label key={i}><span>{t(['WALL','SOFA / LARGE PIECE','ACCENTS'][i])}</span><input type="color" value={hex} onChange={e=>setApplyPalette(c=>c.map((v,j)=>j===i?e.target.value.toUpperCase():v))}/><code>{hex}</code><small className="color-name">{colorName(hex, language)}</small></label>)}</div>
             <label className="field-label">{t("ATMOSPHERE")}</label><div className="choice-row">{['Calm','Balanced','Expressive'].map(v=><button className={interiorStyle===v?'active':''} onClick={()=>setInteriorStyle(v)} key={v}>{t(v)}</button>)}</div>
             <p className="helper-copy">{t("Use the three colors as a starting point: dominant surface, main furniture and small accents.")}</p>
           </>}
@@ -502,7 +553,7 @@ function App() {
               <div className="inspiration-footer"><span>{t("COLOR AS A LANGUAGE")}</span><span>{applyPalette.join(' · ')}</span></div>
             </div>
             <p className="wardrobe-caption">{t("A simple art direction board for photography, graphic design or a personal project.")}</p>
-            <div className="apply-color-controls">{applyPalette.map((hex,i)=><label key={i}><span>COLOR 0{i+1}</span><input type="color" value={hex} onChange={e=>setApplyPalette(c=>c.map((v,j)=>j===i?e.target.value.toUpperCase():v))}/><code>{hex}</code></label>)}</div>
+            <div className="apply-color-controls">{applyPalette.map((hex,i)=><label key={i}><span>COLOR 0{i+1}</span><input type="color" value={hex} onChange={e=>setApplyPalette(c=>c.map((v,j)=>j===i?e.target.value.toUpperCase():v))}/><code>{hex}</code><small className="color-name">{colorName(hex, language)}</small></label>)}</div>
           </>}
         </div>
       </section>}
@@ -517,6 +568,7 @@ function App() {
             <span className="editor-index">0{i+1}</span>
             <input aria-label={`Color ${i+1}`} type="color" value={/^#[0-9A-F]{6}$/i.test(hex)?hex:'#A94F3C'} onChange={e=>updateDraftColor(i,e.target.value)}/>
             <input className="hex-input" aria-label={`HEX ${i+1}`} value={hex} maxLength={7} onChange={e=>updateDraftColor(i,e.target.value)} />
+            <small className="color-name">{colorName(hex, language)}</small>
             <button className="remove-color" onClick={()=>setDraftColors(colors=>colors.length>2?colors.filter((_,j)=>j!==i):colors)} disabled={draftColors.length<=2} aria-label={t('Remove color')}>×</button>
           </div>)}</div>
           <button className="text-action" onClick={()=>setDraftColors(colors=>colors.length<5?[...colors,'#D9A441']:colors)} disabled={draftColors.length>=5}>{t("+ Add a color")} <span>({draftColors.length}/5)</span></button>
