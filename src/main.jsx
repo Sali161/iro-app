@@ -707,6 +707,23 @@ function App() {
   const [interiorName,setInteriorName] = React.useState(() => language === 'es' ? 'Estudio de salón' : 'Living room study');
   const [interiorStyle,setInteriorStyle] = React.useState('Balanced');
   const [inspirationTitle,setInspirationTitle] = React.useState(() => language === 'es' ? 'Un estudio de color' : 'A study in color');
+  // Keep only untouched starter names in sync with the selected language.
+  const previousLanguage = React.useRef(language);
+  React.useEffect(() => {
+    const previous = previousLanguage.current;
+    if (previous === language) return;
+    const defaults = {
+      draftName: { es: 'Mi estudio de color', en: 'My color study' },
+      garmentName: { es: 'Conjunto diario', en: 'Everyday look' },
+      interiorName: { es: 'Estudio de salón', en: 'Living room study' },
+      inspirationTitle: { es: 'Un estudio de color', en: 'A study in color' }
+    };
+    if (draftName === defaults.draftName[previous]) setDraftName(defaults.draftName[language]);
+    if (garmentName === defaults.garmentName[previous]) setGarmentName(defaults.garmentName[language]);
+    if (interiorName === defaults.interiorName[previous]) setInteriorName(defaults.interiorName[language]);
+    if (inspirationTitle === defaults.inspirationTitle[previous]) setInspirationTitle(defaults.inspirationTitle[language]);
+    previousLanguage.current = language;
+  }, [language, draftName, garmentName, interiorName, inspirationTitle]);
   const [identifyImage,setIdentifyImage] = React.useState('');
   const [identifyColors,setIdentifyColors] = React.useState([]);
   const [pickedColor,setPickedColor] = React.useState('#A94F3C');
