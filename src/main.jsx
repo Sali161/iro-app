@@ -108,6 +108,12 @@ function App() {
   const [wardrobe,setWardrobe] = React.useState(() => { try { return JSON.parse(localStorage.getItem('iro-wardrobe') || '[]'); } catch { return []; } });
   const [garmentName,setGarmentName] = React.useState('Everyday look');
   const [garmentType,setGarmentType] = React.useState('Outfit');
+  const [closetView,setClosetView] = React.useState('mycloset');
+  const [closetItems,setClosetItems] = React.useState(() => { try { return JSON.parse(localStorage.getItem('iro-closet-items') || '[]'); } catch { return []; } });
+  const [newGarment,setNewGarment] = React.useState('');
+  const [newCategory,setNewCategory] = React.useState('Top');
+  const [newGarmentColor,setNewGarmentColor] = React.useState('#A94F3C');
+  const [selectedGarments,setSelectedGarments] = React.useState([]);
   const [interiorName,setInteriorName] = React.useState('Living room study');
   const [interiorStyle,setInteriorStyle] = React.useState('Balanced');
   const [inspirationTitle,setInspirationTitle] = React.useState('A study in color');
@@ -206,6 +212,18 @@ function App() {
   function deleteWardrobe(id) {
     const next=wardrobe.filter(item=>item.id!==id); setWardrobe(next); localStorage.setItem('iro-wardrobe',JSON.stringify(next));
     showToast(tr('Look removed','Conjunto eliminado'));
+  }
+  function addClosetItem() {
+    if (!newGarment.trim()) { showToast(tr('Add a garment name first','Escribe primero el nombre de la prenda')); return; }
+    const item={id:Date.now(),name:newGarment.trim(),category:newCategory,color:newGarmentColor,createdAt:new Date().toISOString()};
+    const next=[item,...closetItems]; setClosetItems(next); localStorage.setItem('iro-closet-items',JSON.stringify(next)); setNewGarment(''); showToast(tr('Garment added to your closet','Prenda añadida a tu armario'));
+  }
+  function removeClosetItem(id) { const next=closetItems.filter(item=>item.id!==id); setClosetItems(next); localStorage.setItem('iro-closet-items',JSON.stringify(next)); setSelectedGarments(v=>v.filter(x=>x!==id)); showToast(tr('Garment removed','Prenda eliminada')); }
+  function generateClosetLook() {
+    const chosen=closetItems.filter(item=>selectedGarments.includes(item.id));
+    if (!chosen.length) { showToast(tr('Select garments from your closet','Selecciona prendas de tu armario')); return; }
+    const colors=chosen.slice(0,3).map(item=>item.color); setApplyPalette(colors.length>=3?colors:[...colors,...applyPalette].slice(0,3));
+    setGarmentName(tr('My closet combination','Mi combinación del armario')); setGarmentType('Outfit'); setClosetView('generator'); showToast(tr('Colors applied to your outfit','Colores aplicados al conjunto'));
   }
   function deleteCreation(id) {
     const next=savedCreations.filter(item=>item.id!==id);
@@ -319,27 +337,31 @@ function App() {
         </div>
         <div className="apply-workspace">
           {applyMode==='wardrobe' && <>
-            <p className="eyebrow">{tr('WARDROBE','ARMARIO')} · YOUR DIGITAL CLOSET</p><h2>{tr('Compose a look','Crear un conjunto')}</h2>
-            <div className="wardrobe-figure">
-              <div className="wardrobe-top" style={{background:applyPalette[2]}}/>
-              <div className="wardrobe-trousers" style={{background:applyPalette[1]}}/>
-              <div className="wardrobe-shoes" style={{color:applyPalette[0]}} aria-label="Shoes">
-                <svg viewBox="0 0 150 42" role="img" aria-hidden="true">
-                  <path d="M8 24c8-1 16-6 22-15l8 2c5 8 12 12 22 14l10 2c5 1 8 4 8 8v2H8c-5 0-7-2-7-6 0-4 2-6 7-7Z" fill="currentColor"/>
-                  <path d="M81 24c8-1 16-6 22-15l8 2c5 8 12 12 22 14l10 2c5 1 8 4 8 8v2H81c-5 0-7-2-7-6 0-4 2-6 7-7Z" fill="currentColor"/>
-                  <path d="M27 21l8 2m-3-7 8 7m53-2 8 2m-3-7 8 7" fill="none" stroke="#F1EBDD" strokeWidth="1.8" strokeLinecap="round" opacity=".8"/>
-                  <path d="M7 34h66m2 0h66" fill="none" stroke="#51483E" strokeWidth="1.2" opacity=".28"/>
-                </svg>
+            <p className="eyebrow">CLOSET · {tr('YOUR PERSONAL WARDROBE','TU ARMARIO PERSONAL')}</p>
+            <h2>{tr('A wardrobe in color','Un armario en color')}</h2>
+            <div className="closet-tabs">
+              {[['mycloset',tr('MY CLOSET','MI ARMARIO')],['styles',tr('STYLE PRESETS','ESTILOS')],['generator',tr('OUTFIT GENERATOR','CREAR CONJUNTO')],['guide',tr('COLOR GUIDE','GUÍA DE COLOR')]].map(([id,label])=><button key={id} className={closetView===id?'active':''} onClick={()=>setClosetView(id)}>{label}</button>)}
+            </div>
+            {closetView==='mycloset' && <>
+              <div className="closet-add-panel"><p className="eyebrow">{tr('BUILD YOUR WARDROBE','CONSTRUYE TU ARMARIO')}</p><h3>{tr('Add a garment','Añadir una prenda')}</h3>
+                <input className="name-input" placeholder={tr('Garment name','Nombre de la prenda')} value={newGarment} onChange={e=>setNewGarment(e.target.value)}/>
+                <div className="closet-add-row"><select value={newCategory} onChange={e=>setNewCategory(e.target.value)}>{['Top','Trousers','Outerwear','Shoes','Accessories','Dress','Skirt'].map(v=><option key={v} value={v}>{({Top:tr('Top','Parte superior'),Trousers:tr('Trousers','Pantalones'),Outerwear:tr('Outerwear','Abrigos'),Shoes:tr('Shoes','Zapatos'),Accessories:tr('Accessories','Accesorios'),Dress:tr('Dress','Vestido'),Skirt:tr('Skirt','Falda')})[v]}</option>)}</select><label className="closet-color-picker"><input type="color" value={newGarmentColor} onChange={e=>setNewGarmentColor(e.target.value.toUpperCase())}/><code>{newGarmentColor}</code></label></div>
+                <button className="save-palette" onClick={addClosetItem}>{tr('Add to MY CLOSET','Añadir a MI ARMARIO')} <span>＋</span></button>
               </div>
-            </div>
-            <p className="wardrobe-caption">{tr('A color study for an everyday outfit','Un estudio cromático para un conjunto diario')}</p>
-            <div className="apply-color-controls">{applyPalette.map((hex,i)=><label key={i}><span>{[tr('SHOES','ZAPATOS'),tr('TROUSERS','PANTALÓN'),tr('TOP','PARTE SUPERIOR')][i]}</span><input type="color" value={hex} onChange={e=>setApplyPalette(c=>c.map((v,j)=>j===i?e.target.value.toUpperCase():v))}/><code>{hex}</code></label>)}</div>
-            <label className="field-label">{tr('LOOK NAME','NOMBRE DEL CONJUNTO')}</label><input className="name-input" value={garmentName} onChange={e=>setGarmentName(e.target.value)}/>
-            <label className="field-label">{tr('TYPE','TIPO')}</label><div className="choice-row">{['Outfit','Work','Weekend','Occasion'].map(v=><button className={garmentType===v?'active':''} onClick={()=>setGarmentType(v)} key={v}>{v}</button>)}</div>
-            <button className="save-palette" onClick={saveWardrobe}>{tr('Save look to MY IRO','Guardar conjunto en MY IRO')} <span>↗</span></button>
-            <div className="saved-section"><div className="section-heading"><div><p className="eyebrow">YOUR {tr('WARDROBE','ARMARIO')}</p><h2>{tr('Saved looks','Conjuntos guardados')}</h2></div><span className="result-count">{wardrobe.length} {tr('SAVED','GUARDADOS')}</span></div>
-              {wardrobe.length===0?<p className="empty-note">{tr('Your saved looks will appear here.','Tus conjuntos guardados aparecerán aquí.')}</p>:<div className="saved-list">{wardrobe.map(item=><article className="saved-card" key={item.id}><div className="saved-strip">{item.colors.map((c,i)=><span key={i} style={{background:c}}/>)}</div><div className="saved-info"><strong>{item.name}</strong><small>{item.type} · {item.colors.length} colors</small></div><button onClick={()=>deleteWardrobe(item.id)}>×</button></article>)}</div>}
-            </div>
+              <div className="closet-list-heading"><div><p className="eyebrow">{tr('YOUR COLLECTION','TU COLECCIÓN')}</p><h3>{tr('My garments','Mis prendas')}</h3></div><span className="result-count">{closetItems.length} {tr('ITEMS','PRENDAS')}</span></div>
+              {closetItems.length===0?<p className="empty-note">{tr('Your garments will appear here. Add a few pieces to start creating outfits.','Tus prendas aparecerán aquí. Añade algunas para empezar a crear conjuntos.')}</p>:<div className="closet-garment-grid">{closetItems.map(item=><article className="closet-garment" key={item.id}><div className="closet-garment-color" style={{background:item.color}}/><div className="closet-garment-info"><strong>{item.name}</strong><small>{tr(({Top:'Top',Trousers:'Trousers',Outerwear:'Outerwear',Shoes:'Shoes',Accessories:'Accessories',Dress:'Dress',Skirt:'Skirt'})[item.category]||item.category,({Top:'Parte superior',Trousers:'Pantalones',Outerwear:'Abrigos',Shoes:'Zapatos',Accessories:'Accesorios',Dress:'Vestido',Skirt:'Falda'})[item.category]||item.category)} · {item.color}</small></div><button onClick={()=>removeClosetItem(item.id)} aria-label={tr('Remove garment','Eliminar prenda')}>×</button></article>)}</div>}
+            </>}
+            {closetView==='styles' && <div className="closet-style-grid">{[{name:'Smart Casual',colors:['#263B4A','#D8C6A7','#F1EBDD','#8A6B50'],desc:tr('Relaxed, polished and versatile','Relajado, elegante y versátil')},{name:'Old Money',colors:['#263B32','#E8DDC7','#9B8061','#293B50'],desc:tr('Timeless and understated','Clásico y discreto')},{name:'Minimal',colors:['#242321','#B8B4AA','#F2EFE8','#77766F'],desc:tr('Clean lines and quiet tones','Líneas limpias y tonos sobrios')},{name:'Mediterranean',colors:['#31566A','#E9D8B9','#B65C43','#F4EBDD'],desc:tr('Sun-washed and natural','Luminoso y natural')}].map(style=><button className="closet-style-card" key={style.name} onClick={()=>{setApplyPalette(style.colors.slice(0,3));setClosetView('generator');showToast(tr('Style palette selected','Paleta de estilo seleccionada'))}}><div className="closet-style-swatches">{style.colors.map((c,i)=><span key={i} style={{background:c}}/>)}</div><strong>{style.name}</strong><small>{style.desc}</small><em>{tr('Use this palette','Usar esta paleta')} ↗</em></button>)}</div>}
+            {closetView==='generator' && <>
+              <p className="closet-helper">{tr('Select the garments you want to combine. Their colors will become the basis of your outfit.','Selecciona las prendas que quieres combinar. Sus colores serán la base de tu conjunto.')}</p>
+              {closetItems.length===0?<p className="empty-note">{tr('Add garments in MY CLOSET first.','Primero añade prendas en MI ARMARIO.')}</p>:<div className="closet-select-list">{closetItems.map(item=><label key={item.id} className="closet-select-item"><input type="checkbox" checked={selectedGarments.includes(item.id)} onChange={e=>setSelectedGarments(v=>e.target.checked?[...v,item.id]:v.filter(x=>x!==item.id))}/><span className="closet-dot" style={{background:item.color}}/><span><strong>{item.name}</strong><small>{item.category}</small></span></label>)}</div>}
+              <button className="save-palette" onClick={generateClosetLook}>{tr('Build outfit color study','Crear combinación de colores')} <span>↗</span></button>
+              <h3 className="closet-subtitle">{tr('Outfit color composition','Composición cromática')}</h3><div className="closet-outfit-swatches">{applyPalette.map((c,i)=><label key={i}><input type="color" value={c} onChange={e=>setApplyPalette(v=>v.map((x,j)=>j===i?e.target.value.toUpperCase():x))}/><code>{c}</code></label>)}</div>
+              <label className="field-label">{tr('OUTFIT NAME','NOMBRE DEL CONJUNTO')}</label><input className="name-input" value={garmentName} onChange={e=>setGarmentName(e.target.value)}/><label className="field-label">{tr('OCCASION','OCASIÓN')}</label><div className="choice-row">{['Outfit','Work','Weekend','Occasion'].map(v=><button className={garmentType===v?'active':''} onClick={()=>setGarmentType(v)} key={v}>{({Outfit:tr('Everyday','Diario'),Work:tr('Work','Trabajo'),Weekend:tr('Weekend','Fin de semana'),Occasion:tr('Occasion','Ocasión')})[v]}</button>)}</div>
+              <button className="save-palette" onClick={saveWardrobe}>{tr('Save outfit to MY IRO','Guardar conjunto en MY IRO')} <span>↗</span></button>
+              {wardrobe.length>0&&<div className="saved-list">{wardrobe.map(item=><article className="saved-card" key={item.id}><div className="saved-strip">{item.colors.map((c,i)=><span key={i} style={{background:c}}/>)}</div><div className="saved-info"><strong>{item.name}</strong><small>{item.type} · {item.colors.length} colors</small></div><button onClick={()=>deleteWardrobe(item.id)}>×</button></article>)}</div>}
+            </>}
+            {closetView==='guide' && <div className="closet-guide"><p className="closet-helper">{tr('A simple guide to building balanced color combinations.','Una guía sencilla para crear combinaciones cromáticas equilibradas.')}</p>{[{name:tr('Analogous','Análoga'),desc:tr('Neighboring hues create a calm, cohesive look.','Los tonos vecinos crean un conjunto tranquilo y coherente.'),colors:['#78805B','#A4A36B','#D8C6A7']},{name:tr('Complementary','Complementaria'),desc:tr('Opposite hues add contrast and energy.','Los tonos opuestos aportan contraste y energía.'),colors:['#A94F3C','#5A8790','#D8C6A7']},{name:tr('Neutral base','Base neutra'),desc:tr('Build around neutrals and add one accent.','Construye sobre neutros y añade un solo acento.'),colors:['#F1EBDD','#B9AA91','#A94F3C']}].map(rule=><article className="closet-guide-row" key={rule.name}><div className="closet-guide-swatches">{rule.colors.map((c,i)=><span key={i} style={{background:c}}/>)}</div><div><strong>{rule.name}</strong><p>{rule.desc}</p></div></article>)}</div>}
           </>}
           {applyMode==='interiors' && <>
             <p className="eyebrow">{tr('INTERIORS','INTERIORES')} · SPACES IN COLOR</p><h2>{tr('Shape a room','Diseñar un espacio')}</h2>
