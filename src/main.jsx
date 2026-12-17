@@ -1019,7 +1019,7 @@ function App() {
           <div className="myiro-palette-list">{wardrobe.map(item=><article className="myiro-palette" key={item.id}><div className="myiro-palette-strip">{item.colors.map((hex,i)=><span key={i} style={{background:hex}}/>)}</div><div className="myiro-palette-label"><strong>{item.name}</strong><small>{item.type} · {item.colors.length} {t('colors')}</small></div></article>)}</div>}
         </div>}
       </section>}
-      {active !== 'discover' && active !== 'create' && active !== 'myiro' && <section className="coming-soon"><p className="eyebrow">{currentTab?.[1]}</p><Mark type={active}/><h1>{currentTab?.[2]}</h1><p>{t('This section is part of your color space. We are building IRO step by step.')}</p><button onClick={()=>setActive('discover')}>{t('Back to Discover')}</button></section>}
+      {active !== 'discover' && active !== 'create' && active !== 'apply' && active !== 'identify' && active !== 'myiro' && <section className="coming-soon"><p className="eyebrow">{currentTab?.[1]}</p><Mark type={active}/><h1>{currentTab?.[2]}</h1><p>{t('This section is part of your color space. We are building IRO step by step.')}</p><button onClick={()=>setActive('discover')}>{t('Back to Discover')}</button></section>}
     </main>
 
     <nav className="bottom-nav" aria-label={language==='es'?'Navegación principal':'Main navigation'}>
