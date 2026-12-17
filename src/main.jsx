@@ -122,6 +122,56 @@ function colorName(hex, language = 'en') {
   return base;
 }
 
+
+// Translate catalogue palette titles for display only. Supabase source titles
+// remain untouched; this function is applied only at render time.
+function paletteTitle(title, language = 'en') {
+  if (!title || language !== 'es') return title || '';
+  const phrases = [
+    [/\bLight Grayish Olive\b/gi, 'Oliva grisáceo claro'],
+    [/\bDark Grayish Olive\b/gi, 'Oliva grisáceo oscuro'],
+    [/\bTurquoise Green\b/gi, 'Verde turquesa'],
+    [/\bOlive Yellow\b/gi, 'Amarillo oliva'],
+    [/\bApricot Orange\b/gi, 'Naranja albaricoque'],
+    [/\bApricot Yellow\b/gi, 'Amarillo albaricoque'],
+    [/\bLight Grayish\b/gi, 'Grisáceo claro'],
+    [/\bGrayish Olive\b/gi, 'Oliva grisáceo'],
+    [/\bPale Blue\b/gi, 'Azul pálido'],
+    [/\bDeep Blue\b/gi, 'Azul intenso'],
+    [/\bLight Blue\b/gi, 'Azul claro'],
+    [/\bDark Blue\b/gi, 'Azul oscuro'],
+    [/\bLight Green\b/gi, 'Verde claro'],
+    [/\bDark Green\b/gi, 'Verde oscuro'],
+    [/\bLight Gray\b/gi, 'Gris claro'],
+    [/\bDark Gray\b/gi, 'Gris oscuro'],
+  ];
+  let result = String(title);
+  for (const [pattern, replacement] of phrases) result = result.replace(pattern, replacement);
+  const words = [
+    [/\bApricot\b/gi, 'albaricoque'], [/\bOrange\b/gi, 'naranja'],
+    [/\bOlive\b/gi, 'oliva'], [/\bYellow\b/gi, 'amarillo'],
+    [/\bKhaki\b/gi, 'caqui'], [/\bTurquoise\b/gi, 'turquesa'],
+    [/\bGreen\b/gi, 'verde'], [/\bWhite\b/gi, 'blanco'],
+    [/\bBlack\b/gi, 'negro'], [/\bBlue\b/gi, 'azul'],
+    [/\bRed\b/gi, 'rojo'], [/\bPink\b/gi, 'rosa'],
+    [/\bPurple\b/gi, 'morado'], [/\bViolet\b/gi, 'violeta'],
+    [/\bBrown\b/gi, 'marrón'], [/\bGray\b/gi, 'gris'],
+    [/\bGrey\b/gi, 'gris'], [/\bBeige\b/gi, 'beige'],
+    [/\bIvory\b/gi, 'marfil'], [/\bCream\b/gi, 'crema'],
+    [/\bCoral\b/gi, 'coral'], [/\bTeal\b/gi, 'verde azulado'],
+    [/\bMint\b/gi, 'menta'], [/\bSilver\b/gi, 'plateado'],
+    [/\bGold\b/gi, 'dorado'], [/\bCharcoal\b/gi, 'carbón'],
+    [/\bLight\b/gi, 'claro'], [/\bDark\b/gi, 'oscuro'],
+    [/\bPale\b/gi, 'pálido'], [/\bMuted\b/gi, 'apagado'],
+    [/\bAo\b/g, 'Azul']
+  ];
+  for (const [pattern, replacement] of words) result = result.replace(pattern, replacement);
+  result = result.replace(/\s*&\s*/g, ' y ').replace(/\s+/g, ' ').trim();
+  // Keep the catalogue title in natural Spanish sentence case.
+  result = result.replace(/\by ([A-ZÁÉÍÓÚ])/g, (_, letter) => 'y ' + letter.toLocaleLowerCase('es'));
+  return result.charAt(0).toLocaleUpperCase('es') + result.slice(1);
+}
+
 function createHarmony(hex, kind) {
   const [h,s,l]=hexToHsl(hex);
   const shifts = kind==='complementary' ? [0,180] : kind==='triadic' ? [0,120,240] : [-30,0,30];
@@ -342,7 +392,7 @@ function App() {
     return () => { alive=false; };
   },[count]);
 
-  const filtered = palettes.filter(p => [p.title,p.title_ja,p.summary,p.dominant_hue,p.moods,p.color_1,p.color_2,p.color_3,p.color_4].filter(Boolean).join(' ').toLowerCase().includes(search.toLowerCase()));
+  const filtered = palettes.filter(p => [p.title, paletteTitle(p.title, language), p.title_ja,p.summary,p.dominant_hue,p.moods,p.color_1,p.color_2,p.color_3,p.color_4].filter(Boolean).join(' ').toLowerCase().includes(search.toLowerCase()));
   const currentTab = tabs.find(t=>t[0]===active);
   function updateDraftColor(index,value) {
     setDraftColors(colors=>colors.map((c,i)=>i===index?value.toUpperCase():c));
@@ -450,7 +500,7 @@ function App() {
         {selected ? <section className="detail-view">
           <button className="back-link" onClick={()=>setSelected(null)}>{t('Back to Discover')}</button>
           <p className="eyebrow">{language==='es' ? `EL ARCHIVO DEL COLOR · ${selected.color_count} COLORES` : `THE COLOR ARCHIVE · ${selected.color_count} COLORS`}</p>
-          <h1 className="detail-title">{selected.title}</h1>
+          <h1 className="detail-title">{paletteTitle(selected.title, language)}</h1>
           {selected.title_ja && <p className="japanese">{selected.title_ja}</p>}
           <button className={`favorite-toggle ${favorites.some(item=>item.slug===selected.slug)?'is-saved':''}`} onClick={()=>toggleFavorite(selected)}>
             <span>{favorites.some(item=>item.slug===selected.slug)?'♥':'♡'}</span>
@@ -474,7 +524,7 @@ function App() {
             {loading ? <p className="status">{t("Loading the color archive…")}</p> : error ? <p className="status error">{t('Connection:')} {error}</p> : filtered.length===0 ? <p className="status">{t("No combinations found. Try another search.")}</p> :
               <div className="palette-list">{filtered.map(p=><button className="palette-card" key={p.slug} onClick={()=>setSelected(p)}>
                 <div className="palette-strip">{swatches(p).map((hex,i)=><span key={i} style={{background:hex}}/>)}</div>
-                <div className="palette-card-info"><div className="palette-title-line"><h3>{p.title || p.slug}</h3><span>{p.color_count}C</span></div><p>{p.title_ja || ''}</p><small>{(p.dominant_hue || 'COLOR').toUpperCase()} · {(p.era || 'IRO ARCHIVE').toUpperCase()}</small></div>
+                <div className="palette-card-info"><div className="palette-title-line"><h3>{paletteTitle(p.title || p.slug, language)}</h3><span>{p.color_count}C</span></div><p>{p.title_ja || ''}</p><small>{(p.dominant_hue || 'COLOR').toUpperCase()} · {(p.era || 'IRO ARCHIVE').toUpperCase()}</small></div>
                 <span className="card-arrow">↗</span>
               </button>)}</div>
             }
@@ -599,7 +649,7 @@ function App() {
         {mySection==='favorites' && <div className="myiro-content">
           {favorites.length===0 ? <div className="myiro-empty"><p className="eyebrow">{t("A PLACE TO KEEP WHAT YOU LOVE")}</p><h2>{t("Start collecting.")}</h2><p>{t("Open any combination in DISCOVER and save it here with the heart.")}</p><button className="save-palette" onClick={()=>setActive('discover')}>{t("Explore the archive")} <span>↗</span></button></div> :
           <div className="myiro-palette-list">{favorites.map(p=><article className="myiro-palette" key={p.slug}>
-            <button className="myiro-palette-open" onClick={()=>openPalette(p)}><div className="myiro-palette-strip">{swatches(p).map((hex,i)=><span key={i} style={{background:hex}}/>)}</div><div><strong>{p.title || p.slug}</strong><small>{p.color_count} {t('colors')} · {(p.era||'IRO ARCHIVE').toUpperCase()}</small></div></button>
+            <button className="myiro-palette-open" onClick={()=>openPalette(p)}><div className="myiro-palette-strip">{swatches(p).map((hex,i)=><span key={i} style={{background:hex}}/>)}</div><div><strong>{paletteTitle(p.title || p.slug, language)}</strong><small>{p.color_count} {t('colors')} · {(p.era||'IRO ARCHIVE').toUpperCase()}</small></div></button>
             <button className="myiro-remove" onClick={()=>toggleFavorite(p)} aria-label={t('Remove favorite')}>×</button>
           </article>)}</div>}
         </div>}
