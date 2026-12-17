@@ -2,6 +2,7 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { createClient } from '@supabase/supabase-js';
 import './style.css';
+import iroLogo from './iro-logo.svg';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -250,12 +251,7 @@ function App() {
     {toast && <div role="status" aria-live="polite" style={{position:'fixed',left:'50%',bottom:'calc(86px + env(safe-area-inset-bottom, 0px))',transform:'translateX(-50%)',zIndex:1000,background:'#51483E',color:'#F1EBDD',padding:'13px 22px',borderRadius:'3px',fontSize:'13px',letterSpacing:'.04em',boxShadow:'0 8px 28px rgba(0,0,0,.18)',maxWidth:'calc(100vw - 32px)',textAlign:'center',whiteSpace:'nowrap'}}>{toast}</div>}
     <header className="topbar">
       <button className="brand-lockup" onClick={()=>{setActive('home');setSelected(null)}} aria-label="IRO — The Art of Color, home">
-        <span className="brand-type">IRO<span className="brand-kanji">色</span></span>
-        <svg className="brand-symbol" viewBox="0 0 64 30" aria-hidden="true">
-          <circle cx="25" cy="15" r="13" fill="#D8C6A7"/>
-          <circle cx="39" cy="15" r="13" fill="#A94F3C"/>
-        </svg>
-        <span className="brand-descriptor">THE ART OF COLOR</span>
+        <img src={iroLogo} alt="IRO — The Art of Color" />
       </button>
       <div className="header-actions">
         <div className="language-switch" role="group" aria-label={tr('Choose language','Elegir idioma')}>
@@ -269,8 +265,7 @@ function App() {
 
     <main className="main-content">
       {active === 'home' && <section className="home-cover">
-        <div className="home-emblem"><span>IRO</span><i>色</i><b aria-hidden="true"></b></div>
-        <p className="home-kicker">THE ART OF COLOR</p>
+        <div className="home-logo"><img src={iroLogo} alt="IRO — The Art of Color" /></div>
         <h1>{tr('A quieter way','Otra forma de')}<br/><i>{tr('seeing color.','mirar el color.')}</i></h1>
         <p className="home-copy">{tr('Discover, create and bring color into everyday life.','Descubre, crea y lleva el color a tu vida cotidiana.')}</p>
         <div className="home-section-label">{tr('EXPLORE IRO','EXPLORA IRO')}</div>
