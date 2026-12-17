@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+<title id="title">IRO</title>
+<rect width="512" height="512" rx="104" fill="#F4F0E7"/>
+<g transform="translate(256 246)" fill="none" stroke="#A83220" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M-145 76 C-174 14 -143 -78 -75 -119 C-10 -160 79 -146 124 -91 C170 -34 158 51 108 101 C59 151 -52 155 -119 98" stroke-width="15"/>
+ <path d="M-151 53 C-167 -11 -125 -93 -62 -128 C2 -163 86 -135 126 -79" stroke-width="4" opacity=".85"/>
+ <path d="M-118 111 C-58 154 34 157 91 119" stroke-width="4" opacity=".75"/>
+</g>
+<text x="256" y="294" text-anchor="middle" fill="#A83220" font-family="'Noto Serif CJK JP', 'Yu Mincho', serif" font-size="174">色</text>
+</svg>

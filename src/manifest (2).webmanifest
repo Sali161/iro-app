@@ -1,0 +1,17 @@
+{
+  "name": "IRO — The Art of Color",
+  "short_name": "IRO",
+  "description": "Discover, explore and create color.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f4f0e7",
+  "theme_color": "#f4f0e7",
+  "icons": [
+    {
+      "src": "/iro-icon.png",
+      "sizes": "any",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

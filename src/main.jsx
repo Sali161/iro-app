@@ -2,7 +2,8 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { createClient } from '@supabase/supabase-js';
 import './style.css';
-import iroLogo from './iro-logo.svg';
+import iroLogo from './iro-logo.png';
+import iroLockup from './iro-lockup.png';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -251,7 +252,7 @@ function App() {
     {toast && <div role="status" aria-live="polite" style={{position:'fixed',left:'50%',bottom:'calc(86px + env(safe-area-inset-bottom, 0px))',transform:'translateX(-50%)',zIndex:1000,background:'#51483E',color:'#F1EBDD',padding:'13px 22px',borderRadius:'3px',fontSize:'13px',letterSpacing:'.04em',boxShadow:'0 8px 28px rgba(0,0,0,.18)',maxWidth:'calc(100vw - 32px)',textAlign:'center',whiteSpace:'nowrap'}}>{toast}</div>}
     <header className="topbar">
       <button className="brand-lockup" onClick={()=>{setActive('home');setSelected(null)}} aria-label="IRO — The Art of Color, home">
-        <img src={iroLogo} alt="IRO — The Art of Color" />
+        <img src={iroLockup} alt="IRO — The Art of Color" />
       </button>
       <div className="header-actions">
         <div className="language-switch" role="group" aria-label={tr('Choose language','Elegir idioma')}>
@@ -269,7 +270,7 @@ function App() {
         <h1>{tr('A quieter way','Otra forma de')}<br/><i>{tr('seeing color.','mirar el color.')}</i></h1>
         <p className="home-copy">{tr('Discover, create and bring color into everyday life.','Descubre, crea y lleva el color a tu vida cotidiana.')}</p>
         <div className="home-section-label">{tr('EXPLORE IRO','EXPLORA IRO')}</div>
-        <div className="home-links">{tabs.map(([id,label])=><button key={id} onClick={()=>{setActive(id);setSelected(null);if(id==='closet')setApplyMode('wardrobe');if(id==='apply')setApplyMode('interiors')}}><Mark type={id}/><span><strong>{id==='closet'?tr('CLOSET','ARMARIO'):label}</strong><small>{id==='discover'?tr('Explore color palettes','Explora paletas de color'):id==='create'?tr('Build your own palettes','Crea tus propias paletas'):id==='apply'?tr('Bring color into spaces','Aplica el color a tus espacios'):id==='closet'?tr('Organize garments and create outfits','Organiza prendas y crea conjuntos'):id==='identify'?tr('Find colors in a photo','Identifica colores en fotos'):tr('Keep your collection','Tu colección personal')}</small></span></button>)}</div>
+        <div className="home-links">{tabs.map(([id,label])=><button key={id} onClick={()=>{setActive(id);setSelected(null);if(id==='closet')setApplyMode('wardrobe');if(id==='apply')setApplyMode('interiors')}}><Mark type={id}/><span><strong>{id==='closet'?tr('CLOSET','ARMARIO'):label}</strong><small>{id==='discover'?tr('Explore color palettes','Explora paletas de color'):id==='create'?tr('Build your own palettes','Crea tus propias paletas'):id==='apply'?tr('Bring color into spaces','Aplica el color a tus espacios'):id==='closet'?tr('Organize garments and create outfits','Organiza prendas y crea conjuntos'):id==='identify'?tr('Find colors in a photo','Identifica colores en fotos'):tr('Keep your collection','Tu colección personal')}</small></span><b>↗</b></button>)}</div>
       </section>}
       {active === 'discover' && <>
         {selected ? <section className="detail-view">
