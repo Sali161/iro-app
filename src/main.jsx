@@ -679,7 +679,25 @@ const translations = { es: {
 "Calm": "Serena",
 "Balanced": "Equilibrada",
 "Expressive": "Expresiva",
-"MY CREATION": "MI CREACIÓN"
+"MY CREATION": "MI CREACIÓN",
+"IRO / COLOR STUDY": "IRO / ESTUDIO DE COLOR",
+"VOL. 01": "VOL. 01",
+"COLOR STUDY": "ESTUDIO DE COLOR",
+"Color family": "Familia cromática",
+"Red": "Rojo",
+"Orange": "Naranja",
+"Yellow": "Amarillo",
+"Green": "Verde",
+"Blue": "Azul",
+"Purple": "Morado",
+"Pink": "Rosa",
+"Brown": "Marrón",
+"Gray": "Gris",
+"Grey": "Gris",
+"Neutral": "Neutro",
+"Warm": "Cálido",
+"Cool": "Frío",
+"Multicolor": "Multicolor"
 } };
 
 function App() {
@@ -866,7 +884,7 @@ function App() {
           <div className="detail-swatches">{swatches(selected).map((hex,i)=><div key={i} style={{background:hex}}><span>{hex}</span></div>)}</div>
           <p className="detail-summary">{selected.summary}</p>
           <div className="detail-meta"><span>{t("ERA")}</span><strong>{selected.era || '—'}</strong><span>{t("MOOD")}</span><strong>{(selected.moods || '—').replaceAll('|',' · ')}</strong><span>{t("HUE")}</span><strong>{selected.dominant_hue || '—'}</strong></div>
-          <div className="color-list">{swatches(selected).map((hex,i)=><div className="color-row" key={i}><span className="color-dot" style={{background:hex}}/><div><strong>{colorName(hex, language)}</strong><small>{[selected[`color_${i+1}`], selected[`color_${i+1}_ja`]].filter(Boolean).join(' · ')}</small></div><code>{hex}</code></div>)}</div>
+          <div className="color-list">{swatches(selected).map((hex,i)=><div className="color-row" key={i}><span className="color-dot" style={{background:hex}}/><div><strong>{colorName(hex, language)}</strong><small>{language === 'es' ? (selected[`color_${i+1}_ja`] || '') : [selected[`color_${i+1}`], selected[`color_${i+1}_ja`]].filter(Boolean).join(' · ')}</small></div><code>{hex}</code></div>)}</div>
           {selected.canonical_url && <a className="source-link" href={selected.canonical_url} target="_blank" rel="noreferrer">{t('View source ↗')}</a>}
         </section> : <>
           <section className="discover-hero">
@@ -954,13 +972,13 @@ function App() {
             <p className="eyebrow">{t("INSPIRATION · VISUAL DIRECTION")}</p><h2>{t("Frame an idea")}</h2>
             <label className="field-label">{t("TITLE")}</label><input className="name-input" value={inspirationTitle} onChange={e=>setInspirationTitle(e.target.value)}/>
             <div className="inspiration-board">
-              <div className="inspiration-header"><span>IRO / COLOR STUDY</span><span>VOL. 01</span></div>
+              <div className="inspiration-header"><span>{t("IRO / COLOR STUDY")}</span><span>{t("VOL. 01")}</span></div>
               <h3>{inspirationTitle || t('A study in color')}</h3>
               <div className="inspiration-shapes"><div style={{background:applyPalette[0]}}/><div style={{background:applyPalette[1]}}/><div style={{background:applyPalette[2]}}/></div>
               <div className="inspiration-footer"><span>{t("COLOR AS A LANGUAGE")}</span><span>{applyPalette.join(' · ')}</span></div>
             </div>
             <p className="wardrobe-caption">{t("A simple art direction board for photography, graphic design or a personal project.")}</p>
-            <div className="apply-color-controls">{applyPalette.map((hex,i)=><label key={i}><span>COLOR 0{i+1}</span><input type="color" value={hex} onChange={e=>setApplyPalette(c=>c.map((v,j)=>j===i?e.target.value.toUpperCase():v))}/><code>{hex}</code><small className="color-name">{colorName(hex, language)}</small></label>)}</div>
+            <div className="apply-color-controls">{applyPalette.map((hex,i)=><label key={i}><span>{t(`COLOR 0${i+1}`)}</span><input type="color" value={hex} onChange={e=>setApplyPalette(c=>c.map((v,j)=>j===i?e.target.value.toUpperCase():v))}/><code>{hex}</code><small className="color-name">{colorName(hex, language)}</small></label>)}</div>
           </>}
         </div>
       </section>}
