@@ -24,6 +24,7 @@ function Mark({type}) {
     <path d="M7 40C7 27 15 18 27 18c8 0 14 4 14 11 0 7-7 11-17 11Z" fill="#A94F3C"/>
     <path d="M27 40V28a12 12 0 0 1 12 12Z" fill="#78805B"/>
   </svg>;
+  if (type === 'closet') return <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M15 10h18l7 31H8Z" fill="#D8C6A7"/><path d="M18 10a6 6 0 0 1 12 0v5H18Z" fill="#A94F3C"/><path d="M24 15v23" stroke="#78805B" strokeWidth="3"/></svg>;
   if (type === 'identify') return <svg viewBox="0 0 48 48" aria-hidden="true">
     <path d="M6 17V6h11M31 6h11v11M42 31v11H31M17 42H6V31" fill="none" stroke="#51483E" strokeWidth="3" strokeLinecap="square"/>
     <circle cx="20" cy="24" r="10" fill="#7E91A0"/>
@@ -40,6 +41,7 @@ const tabs = [
   ['discover','DISCOVER','DISCOVER'],
   ['create','CREATE','CREATE'],
   ['apply','APPLY','APPLY'],
+  ['closet','CLOSET','CLOSET'],
   ['identify','IDENTIFY','IDENTIFY'],
   ['myiro','MY IRO','MY IRO']
 ];
@@ -103,7 +105,7 @@ function App() {
   const [draftName,setDraftName] = React.useState('My color study');
   const [draftColors,setDraftColors] = React.useState(['#A94F3C','#D8C6A7','#78805B']);
   const [harmony,setHarmony] = React.useState('custom');
-  const [applyMode,setApplyMode] = React.useState('wardrobe');
+  const [applyMode,setApplyMode] = React.useState('interiors');
   const [applyPalette,setApplyPalette] = React.useState(['#A94F3C','#D8C6A7','#78805B']);
   const [wardrobe,setWardrobe] = React.useState(() => { try { return JSON.parse(localStorage.getItem('iro-wardrobe') || '[]'); } catch { return []; } });
   const [garmentName,setGarmentName] = React.useState('Everyday look');
@@ -272,7 +274,7 @@ function App() {
         <h1>{tr('A quieter way','Otra forma de')}<br/><i>{tr('seeing color.','mirar el color.')}</i></h1>
         <p className="home-copy">{tr('Discover, create and bring color into everyday life.','Descubre, crea y lleva el color a tu vida cotidiana.')}</p>
         <div className="home-section-label">{tr('EXPLORE IRO','EXPLORA IRO')}</div>
-        <div className="home-links">{tabs.map(([id,label])=><button key={id} onClick={()=>{setActive(id);setSelected(null)}}><Mark type={id}/><span><strong>{label}</strong><small>{id==='discover'?tr('Explore color palettes','Explora paletas de color'):id==='create'?tr('Build your own palettes','Crea tus propias paletas'):id==='apply'?tr('Bring color into spaces','Aplica el color a tus espacios'):id==='identify'?tr('Find colors in a photo','Identifica colores en fotos'):tr('Keep your collection','Tu colección personal')}</small></span><b>↗</b></button>)}</div>
+        <div className="home-links">{tabs.map(([id,label])=><button key={id} onClick={()=>{setActive(id);setSelected(null);if(id==='closet')setApplyMode('wardrobe');if(id==='apply')setApplyMode('interiors')}}><Mark type={id}/><span><strong>{id==='closet'?tr('CLOSET','ARMARIO'):label}</strong><small>{id==='discover'?tr('Explore color palettes','Explora paletas de color'):id==='create'?tr('Build your own palettes','Crea tus propias paletas'):id==='apply'?tr('Bring color into spaces','Aplica el color a tus espacios'):id==='closet'?tr('Organize garments and create outfits','Organiza prendas y crea conjuntos'):id==='identify'?tr('Find colors in a photo','Identifica colores en fotos'):tr('Keep your collection','Tu colección personal')}</small></span><b>↗</b></button>)}</div>
       </section>}
       {active === 'discover' && <>
         {selected ? <section className="detail-view">
@@ -328,15 +330,16 @@ function App() {
           <button className="text-action" onClick={()=>{URL.revokeObjectURL(identifyImage);setIdentifyImage('');setIdentifyColors([]);setIdentifyFileName('')}}>{tr('Remove photograph','Eliminar fotografía')}</button>
         </> : <div className="identify-empty"><div className="scan-frame"><span/><i/><b/><em/></div><p>{tr('Your image will become a color map.','Tu imagen se convertirá en un mapa de color.')}</p></div>}
       </section>}
-      {active === 'apply' && <section className="apply-view">
+      {(active === 'apply' || active === 'closet') && <section className="apply-view">
+        {active === 'apply' && <>
         <div className="apply-intro"><p className="eyebrow">APPLY · {tr('COLOR IN REAL LIFE','EL COLOR EN LA VIDA REAL')}</p><h1>{tr('Color,','El color,')}<br/><i>{tr('lived in.','hecho vida.')}</i></h1><p className="hero-copy">{tr('Take a palette beyond the screen. Dress, shape a room or create a visual direction.','Lleva una paleta más allá de la pantalla. Viste, transforma un espacio o crea una dirección visual.')}</p></div>
         <div className="apply-tabs">
-          <button className={applyMode==='wardrobe'?'selected':''} onClick={()=>setApplyMode('wardrobe')}><span>01</span> {tr('WARDROBE','ARMARIO')}</button>
-          <button className={applyMode==='interiors'?'selected':''} onClick={()=>setApplyMode('interiors')}><span>02</span> {tr('INTERIORS','INTERIORES')}</button>
-          <button className={applyMode==='inspiration'?'selected':''} onClick={()=>setApplyMode('inspiration')}><span>03</span> {tr('INSPIRATION','INSPIRACIÓN')}</button>
+          <button className={applyMode==='interiors'?'selected':''} onClick={()=>setApplyMode('interiors')}><span>01</span> {tr('INTERIORS','INTERIORES')}</button>
+          <button className={applyMode==='inspiration'?'selected':''} onClick={()=>setApplyMode('inspiration')}><span>02</span> {tr('INSPIRATION','INSPIRACIÓN')}</button>
         </div>
+        </>}
         <div className="apply-workspace">
-          {applyMode==='wardrobe' && <>
+          {active === 'closet' && <>
             <p className="eyebrow">CLOSET · {tr('YOUR PERSONAL WARDROBE','TU ARMARIO PERSONAL')}</p>
             <h2>{tr('A wardrobe in color','Un armario en color')}</h2>
             <div className="closet-tabs">
@@ -439,16 +442,16 @@ function App() {
           <div className="myiro-palette-list">{savedCreations.map(item=><article className="myiro-palette" key={item.id}><div className="myiro-palette-strip">{item.colors.map((hex,i)=><span key={i} style={{background:hex}}/>)}</div><div className="myiro-palette-label"><strong>{item.name}</strong><small>{item.colors.length} colors · MY CREATION</small></div></article>)}</div>}
         </div>}
         {mySection==='looks' && <div className="myiro-content">
-          {wardrobe.length===0 ? <div className="myiro-empty"><p className="eyebrow">YOUR DIGITAL CLOSET</p><h2>{tr('Your looks live here.','Tus conjuntos estarán aquí.')}</h2><p>Save an outfit in APPLY · {tr('WARDROBE','ARMARIO')} to see it in this collection.</p><button className="save-palette" onClick={()=>{setActive('apply');setApplyMode('wardrobe')}}>Open {tr('WARDROBE','ARMARIO')} <span>↗</span></button></div> :
+          {wardrobe.length===0 ? <div className="myiro-empty"><p className="eyebrow">YOUR DIGITAL CLOSET</p><h2>{tr('Your looks live here.','Tus conjuntos estarán aquí.')}</h2><p>Save an outfit in APPLY · {tr('WARDROBE','ARMARIO')} to see it in this collection.</p><button className="save-palette" onClick={()=>{setActive('closet');setApplyMode('wardrobe')}}>Open {tr('WARDROBE','ARMARIO')} <span>↗</span></button></div> :
           <div className="myiro-palette-list">{wardrobe.map(item=><article className="myiro-palette" key={item.id}><div className="myiro-palette-strip">{item.colors.map((hex,i)=><span key={i} style={{background:hex}}/>)}</div><div className="myiro-palette-label"><strong>{item.name}</strong><small>{item.type} · {item.colors.length} colors</small></div></article>)}</div>}
         </div>}
       </section>}
-      {active !== 'home' && active !== 'discover' && active !== 'create' && active !== 'myiro' && active !== 'apply' && active !== 'identify' && <section className="coming-soon"><p className="eyebrow">{currentTab?.[1]}</p><Mark type={active}/><h1>{currentTab?.[2]}</h1><p>Esta sección formará parte de tu espacio de color. Estamos construyendo IRO paso a paso.</p><button onClick={()=>setActive('discover')}>{tr('Back to Discover','Volver a Discover')}</button></section>}
+      {active !== 'home' && active !== 'discover' && active !== 'create' && active !== 'myiro' && active !== 'apply' && active !== 'closet' && active !== 'identify' && <section className="coming-soon"><p className="eyebrow">{currentTab?.[1]}</p><Mark type={active}/><h1>{currentTab?.[2]}</h1><p>Esta sección formará parte de tu espacio de color. Estamos construyendo IRO paso a paso.</p><button onClick={()=>setActive('discover')}>{tr('Back to Discover','Volver a Discover')}</button></section>}
     </main>
 
     <nav className={`bottom-nav ${active==='home'?'nav-hidden':''}`} aria-label={tr("Main navigation","Navegación principal")}>
-      {tabs.map(([id,label])=><button key={id} className={active===id?'selected':''} onClick={()=>{setActive(id);setSelected(null)}} aria-label={label}>
-        <Mark type={id}/><span>{id==='myiro'?'MY IRO':label}</span>
+      {tabs.map(([id,label])=><button key={id} className={active===id?'selected':''} onClick={()=>{setActive(id);setSelected(null);if(id==='closet')setApplyMode('wardrobe');if(id==='apply')setApplyMode('interiors')}} aria-label={label}>
+        <Mark type={id}/><span>{id==='myiro'?'MY IRO':id==='closet'?tr('CLOSET','ARMARIO'):label}</span>
       </button>)}
     </nav>
   </div>;
