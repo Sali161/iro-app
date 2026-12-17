@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-labelledby="title desc">
+<title id="title">IRO — The Art of Color</title><desc id="desc">IRO wordmark with the Japanese kanji 色 inside a red ensō brush circle.</desc>
+<rect width="1200" height="800" fill="#F4F0E7"/>
+<g fill="#211D18">
+<text x="115" y="505" font-family="Georgia, 'Times New Roman', serif" font-size="390" letter-spacing="-30">IRO</text>
+</g>
+<g transform="translate(930 265)">
+<path d="M-125 90 C-95 -55 65 -135 180 -30 C265 50 235 190 120 230 C20 266 -95 218 -135 145" fill="none" stroke="#A83220" stroke-width="19" stroke-linecap="round"/>
+<path d="M-140 120 C-118 -18 50 -148 170 -48" fill="none" stroke="#A83220" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+<path d="M-130 155 C-75 250 100 282 205 180" fill="none" stroke="#A83220" stroke-width="4" stroke-linecap="round" opacity=".75"/>
+<text x="0" y="130" text-anchor="middle" font-family="serif" font-size="180" fill="#A83220">色</text>
+</g>
+<g fill="#625B52" font-family="Arial, Helvetica, sans-serif" font-size="42" letter-spacing="19" text-anchor="middle"><text x="600" y="690">THE ART OF COLOR</text></g>
+<path d="M115 675 H235 M965 675 H1085" stroke="#A83220" stroke-width="5"/>
+</svg>
