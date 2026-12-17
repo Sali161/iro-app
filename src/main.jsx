@@ -37,11 +37,11 @@ function Mark({type}) {
 }
 
 const tabs = [
-  ['discover','DISCOVER','Descubrir'],
-  ['create','CREATE','Crear'],
-  ['apply','APPLY','Aplicar'],
-  ['identify','IDENTIFY','Identificar'],
-  ['myiro','MY IRO','Mi espacio']
+  ['discover','DISCOVER','DISCOVER'],
+  ['create','CREATE','CREATE'],
+  ['apply','APPLY','APPLY'],
+  ['identify','IDENTIFY','IDENTIFY'],
+  ['myiro','MY IRO','MY IRO']
 ];
 
 function swatches(p) {
@@ -79,12 +79,18 @@ function createHarmony(hex, kind) {
 
 function App() {
   const [active,setActive] = React.useState('discover');
+  const [language,setLanguage] = React.useState(() => localStorage.getItem('iro-language') || 'es');
+  const es = language === 'es';
+  function setAppLanguage(value) { setLanguage(value); localStorage.setItem('iro-language',value); }
+  const tr = (en,esText) => es ? esText : en;
   const [palettes,setPalettes] = React.useState([]);
   const [loading,setLoading] = React.useState(true);
   const [error,setError] = React.useState('');
   const [count,setCount] = React.useState('all');
   const [search,setSearch] = React.useState('');
   const [selected,setSelected] = React.useState(null);
+  const [mySection,setMySection] = React.useState('favorites');
+  const [favorites,setFavorites] = React.useState(() => { try { return JSON.parse(localStorage.getItem('iro-favorites') || '[]'); } catch { return []; } });
   const [total,setTotal] = React.useState(0);
   const [draftName,setDraftName] = React.useState('My color study');
   const [draftColors,setDraftColors] = React.useState(['#A94F3C','#D8C6A7','#78805B']);
@@ -97,19 +103,13 @@ function App() {
   const [interiorName,setInteriorName] = React.useState('Living room study');
   const [interiorStyle,setInteriorStyle] = React.useState('Balanced');
   const [inspirationTitle,setInspirationTitle] = React.useState('A study in color');
+  const [identifyImage,setIdentifyImage] = React.useState('');
+  const [identifyColors,setIdentifyColors] = React.useState([]);
+  const [pickedColor,setPickedColor] = React.useState('#A94F3C');
+  const [identifyFileName,setIdentifyFileName] = React.useState('');
   const [savedCreations,setSavedCreations] = React.useState(() => {
     try { return JSON.parse(localStorage.getItem('iro-creations') || '[]'); } catch { return []; }
   });
-  const [toast,setToast] = React.useState(null);
-  const toastTimer = React.useRef(null);
-
-  React.useEffect(() => () => window.clearTimeout(toastTimer.current), []);
-
-  function showToast(title, subtitle, isError=false) {
-    setToast({title, subtitle, isError});
-    window.clearTimeout(toastTimer.current);
-    toastTimer.current = window.setTimeout(() => setToast(null), 2800);
-  }
 
   React.useEffect(() => {
     let alive = true;
@@ -142,24 +142,56 @@ function App() {
   function saveCreation() {
     const item={id:Date.now(),name:draftName.trim()||'Untitled palette',colors:draftColors,createdAt:new Date().toISOString()};
     const next=[item,...savedCreations];
-    try {
-      localStorage.setItem('iro-creations',JSON.stringify(next));
-      setSavedCreations(next);
-      showToast('Palette saved', 'Paleta guardada correctamente');
-    } catch {
-      showToast('Could not save palette', 'No se ha podido guardar la paleta', true);
+    setSavedCreations(next);
+    localStorage.setItem('iro-creations',JSON.stringify(next));
+  }
+  function handleIdentifyFile(event) {
+    const file=event.target.files?.[0];
+    if (!file) return;
+    if (identifyImage) URL.revokeObjectURL(identifyImage);
+    const url=URL.createObjectURL(file);
+    setIdentifyImage(url);
+    setIdentifyFileName(file.name);
+    setIdentifyColors([]);
+    setPickedColor('#A94F3C');
+  }
+  function analyzeImage(event) {
+    const img=event.currentTarget;
+    const canvas=document.createElement('canvas');
+    const ctx=canvas.getContext('2d',{willReadFrequently:true});
+    const scale=Math.min(1,240/Math.max(img.naturalWidth,img.naturalHeight));
+    canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
+    canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+    ctx.drawImage(img,0,0,canvas.width,canvas.height);
+    const pixels=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+    const buckets=new Map();
+    for(let i=0;i<pixels.length;i+=16){
+      if(pixels[i+3]<180) continue;
+      const r=Math.round(pixels[i]/32)*32, g=Math.round(pixels[i+1]/32)*32, b=Math.round(pixels[i+2]/32)*32;
+      const key=[Math.min(255,r),Math.min(255,g),Math.min(255,b)].map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase();
+      buckets.set(key,(buckets.get(key)||0)+1);
     }
+    const colors=[...buckets.entries()].sort((a,b)=>b[1]-a[1]).slice(0,5).map(([hex])=>'#'+hex);
+    setIdentifyColors(colors);
+    if(colors[0]) setPickedColor(colors[0]);
+  }
+  function pickImageColor(event) {
+    const img=event.currentTarget;
+    const rect=img.getBoundingClientRect();
+    const x=Math.max(0,Math.min(img.naturalWidth-1,Math.floor((event.clientX-rect.left)/rect.width*img.naturalWidth)));
+    const y=Math.max(0,Math.min(img.naturalHeight-1,Math.floor((event.clientY-rect.top)/rect.height*img.naturalHeight)));
+    const canvas=document.createElement('canvas'); canvas.width=img.naturalWidth; canvas.height=img.naturalHeight;
+    const ctx=canvas.getContext('2d',{willReadFrequently:true}); ctx.drawImage(img,0,0);
+    const px=ctx.getImageData(x,y,1,1).data;
+    const hex='#'+[px[0],px[1],px[2]].map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase();
+    setPickedColor(hex);
+  }
+  function useIdentifiedPalette() {
+    if(identifyColors.length){setDraftColors(identifyColors.slice(0,5));setDraftName(identifyFileName.replace(/\\.[^.]+$/,'')||'Photo palette');setActive('create');}
   }
   function saveWardrobe() {
     const item={id:Date.now(),name:garmentName.trim()||'Untitled look',type:garmentType,colors:applyPalette,createdAt:new Date().toISOString()};
-    const next=[item,...wardrobe];
-    try {
-      localStorage.setItem('iro-wardrobe',JSON.stringify(next));
-      setWardrobe(next);
-      showToast('Look saved to MY IRO', 'Conjunto guardado correctamente en MY IRO');
-    } catch {
-      showToast('Could not save look', 'No se ha podido guardar el conjunto', true);
-    }
+    const next=[item,...wardrobe]; setWardrobe(next); localStorage.setItem('iro-wardrobe',JSON.stringify(next));
   }
   function deleteWardrobe(id) {
     const next=wardrobe.filter(item=>item.id!==id); setWardrobe(next); localStorage.setItem('iro-wardrobe',JSON.stringify(next));
@@ -170,8 +202,18 @@ function App() {
     localStorage.setItem('iro-creations',JSON.stringify(next));
   }
 
+  function toggleFavorite(palette) {
+    const exists=favorites.some(item=>item.slug===palette.slug);
+    const next=exists?favorites.filter(item=>item.slug!==palette.slug):[palette,...favorites];
+    setFavorites(next);
+    localStorage.setItem('iro-favorites',JSON.stringify(next));
+  }
+  function openPalette(palette) {
+    setSelected(palette);
+    setActive('discover');
+  }
+
   return <div className="app-shell">
-    <style>{`@keyframes iroToastIn { from { opacity:0; transform:translate(-50%, 8px); } to { opacity:1; transform:translate(-50%, 0); } }`}</style>
     <header className="topbar">
       <button className="brand-lockup" onClick={()=>{setActive('discover');setSelected(null)}} aria-label="IRO — The Art of Color, inicio">
         <span className="brand-type">IRO<span className="brand-kanji">色</span></span>
@@ -181,40 +223,27 @@ function App() {
         </svg>
         <span className="brand-descriptor">THE ART OF COLOR</span>
       </button>
-      <button className="top-action" aria-label="Volver al archivo" onClick={()=>{setActive('discover');setSelected(null)}}>Archive</button>
+      <div className="header-actions">
+        <div className="language-switch" role="group" aria-label={tr('Choose language','Elegir idioma')}>
+          <button className={language==='es'?'chosen':''} onClick={()=>setAppLanguage('es')} aria-pressed={language==='es'}>ES</button>
+          <span>/</span>
+          <button className={language==='en'?'chosen':''} onClick={()=>setAppLanguage('en')} aria-pressed={language==='en'}>EN</button>
+        </div>
+        <button className="top-action" aria-label={tr('Back to archive','Volver al archivo')} onClick={()=>{setActive('discover');setSelected(null)}}>{tr('Archive','Archivo')}</button>
+      </div>
     </header>
-
-    {toast && <div
-      role={toast.isError ? 'alert' : 'status'}
-      aria-live="polite"
-      style={{
-        position:'fixed', left:'50%', bottom:'104px', transform:'translateX(-50%)',
-        zIndex:1000, width:'min(calc(100% - 32px), 360px)',
-        display:'flex', alignItems:'flex-start', gap:'12px',
-        padding:'14px 18px', borderRadius:'3px',
-        background:toast.isError ? '#6E352D' : '#34352F',
-        color:'#F7F3EA', boxShadow:'0 8px 28px rgba(0,0,0,.18)',
-        animation:'iroToastIn .22s ease-out'
-      }}
-    >
-      <span aria-hidden="true" style={{
-        flex:'0 0 22px', width:'22px', height:'22px', borderRadius:'50%',
-        display:'grid', placeItems:'center', border:'1px solid rgba(247,243,234,.7)',
-        fontSize:'13px', lineHeight:1
-      }}>{toast.isError ? '!' : '✓'}</span>
-      <span style={{display:'flex', flexDirection:'column', gap:'3px'}}>
-        <strong style={{fontSize:'13px', fontWeight:600, letterSpacing:'.02em'}}>{toast.title}</strong>
-        <small style={{fontSize:'11px', opacity:.78}}>{toast.subtitle}</small>
-      </span>
-    </div>}
 
     <main className="main-content">
       {active === 'discover' && <>
         {selected ? <section className="detail-view">
-          <button className="back-link" onClick={()=>setSelected(null)}>← Volver a Discover</button>
-          <p className="eyebrow">THE COLOR ARCHIVE · {selected.color_count} COLORS</p>
+          <button className="back-link" onClick={()=>setSelected(null)}>{tr('← Back to Discover','← Volver a Discover')}</button>
+          <p className="eyebrow">THE COLOR ARCHIVE · {selected.color_count} {tr('COLORS','COLORES')}</p>
           <h1 className="detail-title">{selected.title}</h1>
           {selected.title_ja && <p className="japanese">{selected.title_ja}</p>}
+          <button className={`favorite-toggle ${favorites.some(item=>item.slug===selected.slug)?'is-saved':''}`} onClick={()=>toggleFavorite(selected)}>
+            <span>{favorites.some(item=>item.slug===selected.slug)?'♥':'♡'}</span>
+            {favorites.some(item=>item.slug===selected.slug)?tr('Saved to MY IRO','Guardado en MY IRO'):tr('Save to MY IRO','Guardar en MY IRO')}
+          </button>
           <div className="detail-swatches">{swatches(selected).map((hex,i)=><div key={i} style={{background:hex}}><span>{hex}</span></div>)}</div>
           <p className="detail-summary">{selected.summary}</p>
           <div className="detail-meta"><span>ERA</span><strong>{selected.era || '—'}</strong><span>MOOD</span><strong>{(selected.moods || '—').replaceAll('|',' · ')}</strong><span>HUE</span><strong>{selected.dominant_hue || '—'}</strong></div>
@@ -223,14 +252,14 @@ function App() {
         </section> : <>
           <section className="discover-hero">
             <p className="eyebrow">DISCOVER · EXPLORE · CREATE</p>
-            <h1>A world<br/><i>of color.</i></h1>
-            <p className="hero-copy">An atlas of color relationships, moods and possibilities.</p>
+            <h1>{tr('A world','Un mundo')}<br/><i>{tr('of color.','de color.')}</i></h1>
+            <p className="hero-copy">{tr('An atlas of color relationships, moods and possibilities.','Un atlas de relaciones cromáticas, matices y posibilidades.')}</p>
           </section>
           <section className="archive">
-            <div className="section-heading"><div><p className="eyebrow">THE ARCHIVE</p><h2>Color combinations</h2></div><span className="result-count">{loading ? '…' : `${total} palettes`}</span></div>
-            <label className="searchbox"><span>⌕</span><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search colors, names or moods…"/>{search && <button onClick={()=>setSearch('')} aria-label="Clear search">×</button>}</label>
-            <div className="filter-row">{[['all','All'],['2','Two colors'],['3','Three colors'],['4','Four colors']].map(([v,l])=><button key={v} onClick={()=>setCount(v)} className={count===v?'active':''}>{l}</button>)}</div>
-            {loading ? <p className="status">Loading the color archive…</p> : error ? <p className="status error">Connection: {error}</p> : filtered.length===0 ? <p className="status">No combinations found. Try another search.</p> :
+            <div className="section-heading"><div><p className="eyebrow">{tr('THE ARCHIVE','EL ARCHIVO')}</p><h2>{tr('Color combinations','Combinaciones de color')}</h2></div><span className="result-count">{loading ? '…' : `${total} palettes`}</span></div>
+            <label className="searchbox"><span>⌕</span><input value={search} onChange={e=>setSearch(e.target.value)} placeholder={tr('Search colors, names or moods…','Buscar colores, nombres o matices…')}/>{search && <button onClick={()=>setSearch('')} aria-label={tr("Clear search","Borrar búsqueda")}>×</button>}</label>
+            <div className="filter-row">{[['all',tr('All','Todos')],['2',tr('Two colors','Dos colores')],['3',tr('Three colors','Tres colores')],['4',tr('Four colors','Cuatro colores')]].map(([v,l])=><button key={v} onClick={()=>setCount(v)} className={count===v?'active':''}>{l}</button>)}</div>
+            {loading ? <p className="status">{tr('Loading the color archive…','Cargando el archivo cromático…')}</p> : error ? <p className="status error"> {tr('Connection:','Conexión:')} {error}</p> : filtered.length===0 ? <p className="status">{tr('No combinations found. Try another search.','No se han encontrado combinaciones. Prueba otra búsqueda.')}</p> :
               <div className="palette-list">{filtered.map(p=><button className="palette-card" key={p.slug} onClick={()=>setSelected(p)}>
                 <div className="palette-strip">{swatches(p).map((hex,i)=><span key={i} style={{background:hex}}/>)}</div>
                 <div className="palette-card-info"><div className="palette-title-line"><h3>{p.title || p.slug}</h3><span>{p.color_count}C</span></div><p>{p.title_ja || ''}</p><small>{(p.dominant_hue || 'COLOR').toUpperCase()} · {(p.era || 'IRO ARCHIVE').toUpperCase()}</small></div>
@@ -240,62 +269,88 @@ function App() {
           </section>
         </>}
       </>}
+      {active === 'identify' && <section className="identify-view">
+        <div className="identify-intro"><p className="eyebrow">IDENTIFY · {tr('COLOR SCANNER','ESCÁNER DE COLOR')}</p><h1>{tr('Find the','Encuentra el')}<br/><i>{tr('exact color.','color exacto.')}</i></h1><p className="hero-copy">{tr('Bring a photograph into IRO. Discover its palette and inspect any point in the image.','Añade una fotografía a IRO. Descubre su paleta e identifica cualquier punto de la imagen.')}</p></div>
+        <div className="identify-upload">
+          <label className="upload-button"><span>＋</span> {tr('Choose a photograph','Elegir una fotografía')}<input type="file" accept="image/*" onChange={handleIdentifyFile}/></label>
+          <p className="helper-copy">{tr('Use a JPG, PNG or photograph from your device. Your image is processed in this browser.','Utiliza una imagen JPG, PNG o una fotografía de tu dispositivo. La imagen se procesa en este navegador.')}</p>
+        </div>
+        {identifyImage ? <>
+          <div className="identify-photo-wrap">
+            <img className="identify-photo" src={identifyImage} alt={tr('Uploaded photograph for color identification','Fotografía cargada para identificar colores')} onLoad={analyzeImage} onClick={pickImageColor}/>
+            <p className="photo-hint">{tr('Tap or click anywhere on the photograph to identify that color.','Toca o haz clic en cualquier punto de la fotografía para identificar ese color.')}</p>
+          </div>
+          <div className="picked-color-panel"><div className="picked-preview" style={{background:pickedColor}}/><div className="picked-meta"><span className="eyebrow">{tr('SELECTED COLOR','COLOR SELECCIONADO')}</span><strong>{pickedColor}</strong><small>HEX · RGB {pickedColor.match(/[A-Fa-f0-9]{2}/g)?.map(v=>parseInt(v,16)).join(', ')}</small></div><button onClick={()=>{navigator.clipboard?.writeText(pickedColor)}}>{tr('Copy HEX','Copiar HEX')}</button></div>
+          <div className="identified-palette"><div className="section-heading"><div><p className="eyebrow">{tr('IMAGE ANALYSIS','ANÁLISIS DE IMAGEN')}</p><h2>{tr('Dominant colors','Colores dominantes')}</h2></div><span className="result-count">{identifyColors.length} {tr('COLORS','COLORES')}</span></div>
+            <div className="identified-swatches">{identifyColors.map((hex,i)=><button key={hex} onClick={()=>setPickedColor(hex)} title={`${tr("Select","Seleccionar")} ${hex}`} style={{background:hex}}><span>{hex}</span></button>)}</div>
+            <button className="save-palette" onClick={useIdentifiedPalette} disabled={!identifyColors.length}>{tr('Use palette in CREATE','Usar paleta en CREATE')} <span>↗</span></button>
+          </div>
+          <button className="text-action" onClick={()=>{URL.revokeObjectURL(identifyImage);setIdentifyImage('');setIdentifyColors([]);setIdentifyFileName('')}}>{tr('Remove photograph','Eliminar fotografía')}</button>
+        </> : <div className="identify-empty"><div className="scan-frame"><span/><i/><b/><em/></div><p>{tr('Your image will become a color map.','Tu imagen se convertirá en un mapa de color.')}</p></div>}
+      </section>}
       {active === 'apply' && <section className="apply-view">
-        <div className="apply-intro"><p className="eyebrow">APPLY · COLOR IN REAL LIFE</p><h1>Color,<br/><i>lived in.</i></h1><p className="hero-copy">Take a palette beyond the screen. Dress, shape a room or create a visual direction.</p></div>
+        <div className="apply-intro"><p className="eyebrow">APPLY · {tr('COLOR IN REAL LIFE','EL COLOR EN LA VIDA REAL')}</p><h1>{tr('Color,','El color,')}<br/><i>{tr('lived in.','hecho vida.')}</i></h1><p className="hero-copy">{tr('Take a palette beyond the screen. Dress, shape a room or create a visual direction.','Lleva una paleta más allá de la pantalla. Viste, transforma un espacio o crea una dirección visual.')}</p></div>
         <div className="apply-tabs">
-          <button className={applyMode==='wardrobe'?'selected':''} onClick={()=>setApplyMode('wardrobe')}><span>01</span> WARDROBE</button>
-          <button className={applyMode==='interiors'?'selected':''} onClick={()=>setApplyMode('interiors')}><span>02</span> INTERIORS</button>
-          <button className={applyMode==='inspiration'?'selected':''} onClick={()=>setApplyMode('inspiration')}><span>03</span> INSPIRATION</button>
+          <button className={applyMode==='wardrobe'?'selected':''} onClick={()=>setApplyMode('wardrobe')}><span>01</span> {tr('WARDROBE','ARMARIO')}</button>
+          <button className={applyMode==='interiors'?'selected':''} onClick={()=>setApplyMode('interiors')}><span>02</span> {tr('INTERIORS','INTERIORES')}</button>
+          <button className={applyMode==='inspiration'?'selected':''} onClick={()=>setApplyMode('inspiration')}><span>03</span> {tr('INSPIRATION','INSPIRACIÓN')}</button>
         </div>
         <div className="apply-workspace">
           {applyMode==='wardrobe' && <>
-            <p className="eyebrow">WARDROBE · YOUR DIGITAL CLOSET</p><h2>Compose a look</h2>
+            <p className="eyebrow">{tr('WARDROBE','ARMARIO')} · YOUR DIGITAL CLOSET</p><h2>{tr('Compose a look','Crear un conjunto')}</h2>
             <div className="wardrobe-figure">
               <div className="wardrobe-top" style={{background:applyPalette[2]}}/>
               <div className="wardrobe-trousers" style={{background:applyPalette[1]}}/>
-              <div className="wardrobe-shoes" style={{background:applyPalette[0]}}/>
+              <div className="wardrobe-shoes" style={{color:applyPalette[0]}} aria-label="Shoes">
+                <svg viewBox="0 0 150 42" role="img" aria-hidden="true">
+                  <path d="M8 24c8-1 16-6 22-15l8 2c5 8 12 12 22 14l10 2c5 1 8 4 8 8v2H8c-5 0-7-2-7-6 0-4 2-6 7-7Z" fill="currentColor"/>
+                  <path d="M81 24c8-1 16-6 22-15l8 2c5 8 12 12 22 14l10 2c5 1 8 4 8 8v2H81c-5 0-7-2-7-6 0-4 2-6 7-7Z" fill="currentColor"/>
+                  <path d="M27 21l8 2m-3-7 8 7m53-2 8 2m-3-7 8 7" fill="none" stroke="#F1EBDD" strokeWidth="1.8" strokeLinecap="round" opacity=".8"/>
+                  <path d="M7 34h66m2 0h66" fill="none" stroke="#51483E" strokeWidth="1.2" opacity=".28"/>
+                </svg>
+              </div>
             </div>
-            <p className="wardrobe-caption">A color study for an everyday outfit</p>
-            <div className="apply-color-controls">{applyPalette.map((hex,i)=><label key={i}><span>{['SHOES','TROUSERS','TOP'][i]}</span><input type="color" value={hex} onChange={e=>setApplyPalette(c=>c.map((v,j)=>j===i?e.target.value.toUpperCase():v))}/><code>{hex}</code></label>)}</div>
-            <label className="field-label">LOOK NAME</label><input className="name-input" value={garmentName} onChange={e=>setGarmentName(e.target.value)}/>
-            <label className="field-label">TYPE</label><div className="choice-row">{['Outfit','Work','Weekend','Occasion'].map(v=><button className={garmentType===v?'active':''} onClick={()=>setGarmentType(v)} key={v}>{v}</button>)}</div>
-            <button className="save-palette" onClick={saveWardrobe}>Save look to MY IRO <span>↗</span></button>
-            <div className="saved-section"><div className="section-heading"><div><p className="eyebrow">YOUR WARDROBE</p><h2>Saved looks</h2></div><span className="result-count">{wardrobe.length} SAVED</span></div>
-              {wardrobe.length===0?<p className="empty-note">Your saved looks will appear here.</p>:<div className="saved-list">{wardrobe.map(item=><article className="saved-card" key={item.id}><div className="saved-strip">{item.colors.map((c,i)=><span key={i} style={{background:c}}/>)}</div><div className="saved-info"><strong>{item.name}</strong><small>{item.type} · {item.colors.length} colors</small></div><button onClick={()=>deleteWardrobe(item.id)}>×</button></article>)}</div>}
+            <p className="wardrobe-caption">{tr('A color study for an everyday outfit','Un estudio cromático para un conjunto diario')}</p>
+            <div className="apply-color-controls">{applyPalette.map((hex,i)=><label key={i}><span>{[tr('SHOES','ZAPATOS'),tr('TROUSERS','PANTALÓN'),tr('TOP','PARTE SUPERIOR')][i]}</span><input type="color" value={hex} onChange={e=>setApplyPalette(c=>c.map((v,j)=>j===i?e.target.value.toUpperCase():v))}/><code>{hex}</code></label>)}</div>
+            <label className="field-label">{tr('LOOK NAME','NOMBRE DEL CONJUNTO')}</label><input className="name-input" value={garmentName} onChange={e=>setGarmentName(e.target.value)}/>
+            <label className="field-label">{tr('TYPE','TIPO')}</label><div className="choice-row">{['Outfit','Work','Weekend','Occasion'].map(v=><button className={garmentType===v?'active':''} onClick={()=>setGarmentType(v)} key={v}>{v}</button>)}</div>
+            <button className="save-palette" onClick={saveWardrobe}>{tr('Save look to MY IRO','Guardar conjunto en MY IRO')} <span>↗</span></button>
+            <div className="saved-section"><div className="section-heading"><div><p className="eyebrow">YOUR {tr('WARDROBE','ARMARIO')}</p><h2>{tr('Saved looks','Conjuntos guardados')}</h2></div><span className="result-count">{wardrobe.length} {tr('SAVED','GUARDADOS')}</span></div>
+              {wardrobe.length===0?<p className="empty-note">{tr('Your saved looks will appear here.','Tus conjuntos guardados aparecerán aquí.')}</p>:<div className="saved-list">{wardrobe.map(item=><article className="saved-card" key={item.id}><div className="saved-strip">{item.colors.map((c,i)=><span key={i} style={{background:c}}/>)}</div><div className="saved-info"><strong>{item.name}</strong><small>{item.type} · {item.colors.length} colors</small></div><button onClick={()=>deleteWardrobe(item.id)}>×</button></article>)}</div>}
             </div>
           </>}
           {applyMode==='interiors' && <>
-            <p className="eyebrow">INTERIORS · SPACES IN COLOR</p><h2>Shape a room</h2>
+            <p className="eyebrow">{tr('INTERIORS','INTERIORES')} · SPACES IN COLOR</p><h2>{tr('Shape a room','Diseñar un espacio')}</h2>
             <div className="room-scene" style={{'--wall':applyPalette[0],'--sofa':applyPalette[1],'--accent':applyPalette[2]}}>
               <div className="room-wall"><div className="room-art"><span/></div><div className="room-window"/></div>
               <div className="room-floor"/><div className="room-sofa"><i/><b/></div><div className="room-plant"><i/><b/></div><div className="room-rug"/>
             </div>
             <p className="wardrobe-caption">A simple color composition for a room. Adjust each surface below.</p>
-            <label className="field-label">PROJECT NAME</label><input className="name-input" value={interiorName} onChange={e=>setInteriorName(e.target.value)}/>
-            <div className="apply-color-controls">{applyPalette.map((hex,i)=><label key={i}><span>{['WALL','SOFA / LARGE PIECE','ACCENTS'][i]}</span><input type="color" value={hex} onChange={e=>setApplyPalette(c=>c.map((v,j)=>j===i?e.target.value.toUpperCase():v))}/><code>{hex}</code></label>)}</div>
-            <label className="field-label">ATMOSPHERE</label><div className="choice-row">{['Calm','Balanced','Expressive'].map(v=><button className={interiorStyle===v?'active':''} onClick={()=>setInteriorStyle(v)} key={v}>{v}</button>)}</div>
-            <p className="helper-copy">Use the three colors as a starting point: dominant surface, main furniture and small accents.</p>
+            <label className="field-label">{tr('PROJECT NAME','NOMBRE DEL PROYECTO')}</label><input className="name-input" value={interiorName} onChange={e=>setInteriorName(e.target.value)}/>
+            <div className="apply-color-controls">{applyPalette.map((hex,i)=><label key={i}><span>{[tr('WALL','PARED'),tr('SOFA / LARGE PIECE','SOFÁ / MUEBLE PRINCIPAL'),tr('ACCENTS','ACENTOS')][i]}</span><input type="color" value={hex} onChange={e=>setApplyPalette(c=>c.map((v,j)=>j===i?e.target.value.toUpperCase():v))}/><code>{hex}</code></label>)}</div>
+            <label className="field-label">{tr('ATMOSPHERE','ATMÓSFERA')}</label><div className="choice-row">{['Calm','Balanced','Expressive'].map(v=><button className={interiorStyle===v?'active':''} onClick={()=>setInteriorStyle(v)} key={v}>{v}</button>)}</div>
+            <p className="helper-copy">{tr('Use the three colors as a starting point: dominant surface, main furniture and small accents.','Utiliza los tres colores como punto de partida: superficie principal, mueble protagonista y pequeños acentos.')}</p>
           </>}
           {applyMode==='inspiration' && <>
-            <p className="eyebrow">INSPIRATION · VISUAL DIRECTION</p><h2>Frame an idea</h2>
-            <label className="field-label">TITLE</label><input className="name-input" value={inspirationTitle} onChange={e=>setInspirationTitle(e.target.value)}/>
+            <p className="eyebrow">{tr('INSPIRATION','INSPIRACIÓN')} · VISUAL DIRECTION</p><h2>{tr('Frame an idea','Enmarcar una idea')}</h2>
+            <label className="field-label">{tr('TITLE','TÍTULO')}</label><input className="name-input" value={inspirationTitle} onChange={e=>setInspirationTitle(e.target.value)}/>
             <div className="inspiration-board">
-              <div className="inspiration-header"><span>IRO / COLOR STUDY</span><span>VOL. 01</span></div>
+              <div className="inspiration-header"><span>IRO / {tr('COLOR STUDY','ESTUDIO CROMÁTICO')}</span><span>VOL. 01</span></div>
               <h3>{inspirationTitle || 'A study in color'}</h3>
               <div className="inspiration-shapes"><div style={{background:applyPalette[0]}}/><div style={{background:applyPalette[1]}}/><div style={{background:applyPalette[2]}}/></div>
-              <div className="inspiration-footer"><span>COLOR AS A LANGUAGE</span><span>{applyPalette.join(' · ')}</span></div>
+              <div className="inspiration-footer"><span>{tr('COLOR AS A LANGUAGE','EL COLOR COMO LENGUAJE')}</span><span>{applyPalette.join(' · ')}</span></div>
             </div>
-            <p className="wardrobe-caption">A simple art direction board for photography, graphic design or a personal project.</p>
+            <p className="wardrobe-caption">{tr('A simple art direction board for photography, graphic design or a personal project.','Un tablero de dirección visual para fotografía, diseño gráfico o proyectos personales.')}</p>
             <div className="apply-color-controls">{applyPalette.map((hex,i)=><label key={i}><span>COLOR 0{i+1}</span><input type="color" value={hex} onChange={e=>setApplyPalette(c=>c.map((v,j)=>j===i?e.target.value.toUpperCase():v))}/><code>{hex}</code></label>)}</div>
           </>}
         </div>
       </section>}
       {active === 'create' && <section className="create-view">
-        <div className="create-intro"><p className="eyebrow">CREATE · COLOR LABORATORY</p><h1>Make<br/><i>your color.</i></h1><p className="hero-copy">A space to compose, adjust and keep color relationships that feel like yours.</p></div>
+        <div className="create-intro"><p className="eyebrow">CREATE · {tr('COLOR LABORATORY','LABORATORIO DE COLOR')}</p><h1>{tr('Make','Crea')}<br/><i>{tr('your color.','tu color.')}</i></h1><p className="hero-copy">{tr('A space to compose, adjust and keep color relationships that feel like yours.','Un espacio para componer, ajustar y guardar relaciones cromáticas propias.')}</p></div>
         <div className="creator-panel">
-          <div className="section-heading"><div><p className="eyebrow">YOUR CANVAS</p><h2>Build a palette</h2></div><span className="result-count">{draftColors.length} COLORS</span></div>
-          <label className="field-label">PALETTE NAME</label>
-          <input className="name-input" value={draftName} onChange={e=>setDraftName(e.target.value)} placeholder="Name your palette"/>
+          <div className="section-heading"><div><p className="eyebrow">{tr('YOUR CANVAS','TU LIENZO')}</p><h2>{tr('Build a palette','Crear una paleta')}</h2></div><span className="result-count">{draftColors.length} {tr('COLORS','COLORES')}</span></div>
+          <label className="field-label">{tr('PALETTE NAME','NOMBRE DE LA PALETA')}</label>
+          <input className="name-input" value={draftName} onChange={e=>setDraftName(e.target.value)} placeholder={tr('Name your palette','Pon nombre a tu paleta')}/>
           <div className="create-preview">{draftColors.map((hex,i)=><div key={i} style={{background:/^#[0-9A-F]{6}$/i.test(hex)?hex:'#ddd'}}><span>{hex}</span></div>)}</div>
           <div className="editor-list">{draftColors.map((hex,i)=><div className="editor-color" key={i}>
             <span className="editor-index">0{i+1}</span>
@@ -303,20 +358,48 @@ function App() {
             <input className="hex-input" aria-label={`HEX ${i+1}`} value={hex} maxLength={7} onChange={e=>updateDraftColor(i,e.target.value)} />
             <button className="remove-color" onClick={()=>setDraftColors(colors=>colors.length>2?colors.filter((_,j)=>j!==i):colors)} disabled={draftColors.length<=2} aria-label="Remove color">×</button>
           </div>)}</div>
-          <button className="text-action" onClick={()=>setDraftColors(colors=>colors.length<5?[...colors,'#D9A441']:colors)} disabled={draftColors.length>=5}>+ Add a color <span>({draftColors.length}/5)</span></button>
-          <div className="harmony-block"><p className="field-label">FIND A HARMONY</p><div className="harmony-actions">
-            <button className={harmony==='analogous'?'active':''} onClick={()=>applyHarmony('analogous')}>Analogous</button>
-            <button className={harmony==='complementary'?'active':''} onClick={()=>applyHarmony('complementary')}>Complementary</button>
-            <button className={harmony==='triadic'?'active':''} onClick={()=>applyHarmony('triadic')}>Triadic</button>
-          </div><p className="helper-copy">Harmonies are generated from your first color. You can edit every tone afterwards.</p></div>
-          <button className="save-palette" onClick={saveCreation}>Save to MY IRO <span>↗</span></button>
+          <button className="text-action" onClick={()=>setDraftColors(colors=>colors.length<5?[...colors,'#D9A441']:colors)} disabled={draftColors.length>=5}>+ {tr('Add a color','Añadir un color')} <span>({draftColors.length}/5)</span></button>
+          <div className="harmony-block"><p className="field-label">{tr('FIND A HARMONY','ENCONTRAR UNA ARMONÍA')}</p><div className="harmony-actions">
+            <button className={harmony==='analogous'?'active':''} onClick={()=>applyHarmony('analogous')}>{tr('Analogous','Análoga')}</button>
+            <button className={harmony==='complementary'?'active':''} onClick={()=>applyHarmony('complementary')}>{tr('Complementary','Complementaria')}</button>
+            <button className={harmony==='triadic'?'active':''} onClick={()=>applyHarmony('triadic')}>{tr('Triadic','Triádica')}</button>
+          </div><p className="helper-copy">{tr('Harmonies are generated from your first color. You can edit every tone afterwards.','Las armonías se generan a partir del primer color. Después puedes editar cada tono.')}</p></div>
+          <button className="save-palette" onClick={saveCreation}>{tr('Save to MY IRO','Guardar en MY IRO')} <span>↗</span></button>
         </div>
-        <div className="saved-section"><div className="section-heading"><div><p className="eyebrow">YOUR COLLECTION</p><h2>Saved creations</h2></div><span className="result-count">{savedCreations.length} SAVED</span></div>
-          {savedCreations.length===0 ? <p className="empty-note">Your color studies will appear here when you save them.</p> :
-          <div className="saved-list">{savedCreations.map(item=><article className="saved-card" key={item.id}><div className="saved-strip">{item.colors.map((hex,i)=><span key={i} style={{background:hex}}/>)}</div><div className="saved-info"><strong>{item.name}</strong><small>{item.colors.length} colors · {new Date(item.createdAt).toLocaleDateString()}</small></div><button onClick={()=>deleteCreation(item.id)} aria-label="Delete saved palette">×</button></article>)}</div>}
+        <div className="saved-section"><div className="section-heading"><div><p className="eyebrow">YOUR COLLECTION</p><h2>{tr('Saved creations','Creaciones guardadas')}</h2></div><span className="result-count">{savedCreations.length} {tr('SAVED','GUARDADAS')}</span></div>
+          {savedCreations.length===0 ? <p className="empty-note">{tr('Your color studies will appear here when you save them.','Tus estudios de color aparecerán aquí cuando los guardes.')}</p> :
+          <div className="saved-list">{savedCreations.map(item=><article className="saved-card" key={item.id}><div className="saved-strip">{item.colors.map((hex,i)=><span key={i} style={{background:hex}}/>)}</div><div className="saved-info"><strong>{item.name}</strong><small>{item.colors.length} colors · {new Date(item.createdAt).toLocaleDateString()}</small></div><button onClick={()=>deleteCreation(item.id)} aria-label={tr("Delete saved palette","Eliminar paleta guardada")}>×</button></article>)}</div>}
         </div>
       </section>}
-      {active !== 'discover' && active !== 'create' && <section className="coming-soon"><p className="eyebrow">{currentTab?.[1]}</p><Mark type={active}/><h1>{currentTab?.[2]}</h1><p>Esta sección formará parte de tu espacio de color. Estamos construyendo IRO paso a paso.</p><button onClick={()=>setActive('discover')}>Volver a Discover</button></section>}
+      {active === 'myiro' && <section className="myiro-view">
+        <div className="myiro-intro"><p className="eyebrow">MY IRO · {tr('YOUR COLOR COLLECTION','TU COLECCIÓN DE COLOR')}</p><h1>{tr('Your own','Tu propia')}<br/><i>{tr('color story.','historia de color.')}</i></h1><p className="hero-copy">{tr('A personal archive of palettes, ideas and combinations worth keeping.','Un archivo personal de paletas, ideas y combinaciones que merece la pena conservar.')}</p></div>
+        <div className="myiro-summary">
+          <div><strong>{favorites.length}</strong><span>{tr('FAVORITES','FAVORITOS')}</span></div>
+          <div><strong>{savedCreations.length}</strong><span>{tr('CREATIONS','CREACIONES')}</span></div>
+          <div><strong>{wardrobe.length}</strong><span>{tr('LOOKS','CONJUNTOS')}</span></div>
+        </div>
+        <div className="myiro-tabs">
+          <button className={mySection==='favorites'?'selected':''} onClick={()=>setMySection('favorites')}>{tr('FAVORITES','FAVORITOS')} <span>{favorites.length}</span></button>
+          <button className={mySection==='creations'?'selected':''} onClick={()=>setMySection('creations')}>{tr('MY PALETTES','MIS PALETAS')} <span>{savedCreations.length}</span></button>
+          <button className={mySection==='looks'?'selected':''} onClick={()=>setMySection('looks')}>{tr('WARDROBE','ARMARIO')} <span>{wardrobe.length}</span></button>
+        </div>
+        {mySection==='favorites' && <div className="myiro-content">
+          {favorites.length===0 ? <div className="myiro-empty"><p className="eyebrow">A PLACE TO KEEP WHAT YOU LOVE</p><h2>{tr('Start collecting.','Empieza a coleccionar.')}</h2><p>{tr('Open any combination in DISCOVER and save it here with the heart.','Abre cualquier combinación en DISCOVER y guárdala aquí con el corazón.')}</p><button className="save-palette" onClick={()=>setActive('discover')}>{tr('Explore the archive','Explorar el archivo')} <span>↗</span></button></div> :
+          <div className="myiro-palette-list">{favorites.map(p=><article className="myiro-palette" key={p.slug}>
+            <button className="myiro-palette-open" onClick={()=>openPalette(p)}><div className="myiro-palette-strip">{swatches(p).map((hex,i)=><span key={i} style={{background:hex}}/>)}</div><div><strong>{p.title || p.slug}</strong><small>{p.color_count} colors · {(p.era||'IRO ARCHIVE').toUpperCase()}</small></div></button>
+            <button className="myiro-remove" onClick={()=>toggleFavorite(p)} aria-label={tr("Remove favorite","Quitar de favoritos")}>×</button>
+          </article>)}</div>}
+        </div>}
+        {mySection==='creations' && <div className="myiro-content">
+          {savedCreations.length===0 ? <div className="myiro-empty"><p className="eyebrow">YOUR PERSONAL COLOR LAB</p><h2>{tr('Nothing saved yet.','Todavía no hay nada guardado.')}</h2><p>{tr('Create a palette in CREATE and save it to build your collection.','Crea una paleta en CREATE y guárdala para construir tu colección.')}</p><button className="save-palette" onClick={()=>setActive('create')}>{tr('Open CREATE','Abrir CREATE')} <span>↗</span></button></div> :
+          <div className="myiro-palette-list">{savedCreations.map(item=><article className="myiro-palette" key={item.id}><div className="myiro-palette-strip">{item.colors.map((hex,i)=><span key={i} style={{background:hex}}/>)}</div><div className="myiro-palette-label"><strong>{item.name}</strong><small>{item.colors.length} colors · MY CREATION</small></div></article>)}</div>}
+        </div>}
+        {mySection==='looks' && <div className="myiro-content">
+          {wardrobe.length===0 ? <div className="myiro-empty"><p className="eyebrow">YOUR DIGITAL CLOSET</p><h2>{tr('Your looks live here.','Tus conjuntos estarán aquí.')}</h2><p>Save an outfit in APPLY · {tr('WARDROBE','ARMARIO')} to see it in this collection.</p><button className="save-palette" onClick={()=>{setActive('apply');setApplyMode('wardrobe')}}>Open {tr('WARDROBE','ARMARIO')} <span>↗</span></button></div> :
+          <div className="myiro-palette-list">{wardrobe.map(item=><article className="myiro-palette" key={item.id}><div className="myiro-palette-strip">{item.colors.map((hex,i)=><span key={i} style={{background:hex}}/>)}</div><div className="myiro-palette-label"><strong>{item.name}</strong><small>{item.type} · {item.colors.length} colors</small></div></article>)}</div>}
+        </div>}
+      </section>}
+      {active !== 'discover' && active !== 'create' && active !== 'myiro' && <section className="coming-soon"><p className="eyebrow">{currentTab?.[1]}</p><Mark type={active}/><h1>{currentTab?.[2]}</h1><p>Esta sección formará parte de tu espacio de color. Estamos construyendo IRO paso a paso.</p><button onClick={()=>setActive('discover')}>{tr('Back to Discover','Volver a Discover')}</button></section>}
     </main>
 
     <nav className="bottom-nav" aria-label="Navegación principal">
